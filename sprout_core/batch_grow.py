@@ -1,5 +1,6 @@
 from sprout_core import make_grow
 
+import traceback
 import yaml
 import os,sys
 import glob
@@ -75,7 +76,8 @@ def run_batch_grow(file_path):
             df.loc[index,'output_folder'] = log_dict['output_folder']
         
         except Exception as e:
-            print(f"Error occurs when growing on {config['img_path']}")
+            print(f"Error occurs when growing on {config['img_path']}: {e}")
+            traceback.print_exc()
             df.loc[index,'error'] = str(e)
 
     df.to_csv(config_core.batch_results_path(config['output_folder'], csv_path), index=False)

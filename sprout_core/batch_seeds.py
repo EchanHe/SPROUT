@@ -2,6 +2,7 @@ from sprout_core import make_seeds
 from sprout_core import make_adaptive_seed
 from sprout_core import make_sweep_adaptive_seed
 
+import traceback
 import yaml
 import os,sys
 import tifffile
@@ -59,7 +60,8 @@ def run_batch_seeds(file_path):
                                     upper_thresholds = optional_params['upper_thresholds']
                                     )
         except Exception as e:
-            print(f"Error occurs when processing {config['img_path']}")
+            print(f"Error occurs when processing {config['img_path']}: {e}")
+            traceback.print_exc()
             df.loc[index,'error'] = str(e)
             
         df.loc[index,'output_folder'] = config['output_folder']
@@ -178,7 +180,8 @@ def run_batch_adaptive_seed(file_path):
                                     save_final_for_batch = True
                                 )            
         except Exception as e:
-            print(f"Error occurs when processing {config['img_path']}")
+            print(f"Error occurs when processing {config['img_path']}: {e}")
+            traceback.print_exc()
             df.loc[index,'error'] = str(e)
             
         df.loc[index,'output_folder'] = config['output_folder']
@@ -214,6 +217,7 @@ def run_batch_sweep_adaptive_seed(file_path):
             df.loc[index, 'final_output_path'] = ";".join(str(path) for path in finals)
         except Exception as e:
             print(f"Error occurs when processing {row['img_path']}: {e}")
+            traceback.print_exc()
             df.loc[index, 'error'] = str(e)
 
         df.loc[index, 'output_folder'] = row.get('output_folder', yaml_config.get('output_folder'))
