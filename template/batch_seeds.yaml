@@ -1,12 +1,12 @@
 # CSV path
 csv_path: "./template/seeds_input.csv"
 
-# num of threads, it would be best to match the length of target_thresholds
+# num of threads, it would be best to match the number of thresholds
 num_threads: 2
 
 # A list of thresholds for seed generation
-# Seeds will be generated based on each individual threshold
-# thresholds: [140,130,120]
+# Seeds will be generated based on each individual threshold, so any order works
+# thresholds: [120,130,140]
 
 # An int for the erosion iteration for seed generation
 # The current version will save seeds every iteration until erosion_steps
@@ -32,10 +32,10 @@ output_folder: "./result/batch_seeds"
 # workspace: ""
 
 
-# The upper thresholds, should be bigger than threshold
+# The upper thresholds: one per threshold, each >= its threshold
 # Can be one number or a list, should be same length as the thresholds
-# If specified, if you want binary to be img>= threshold & img<=upper_threshold
-# upper_thresholds: [50,60]
+# If specified, the binary is img >= threshold & img <= upper_threshold
+# upper_thresholds: [255,255,255]
 
 # Path to boundary image. Defaults is None.
 # boundary_path: './data/boundary.tif'

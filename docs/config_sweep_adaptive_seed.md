@@ -125,4 +125,4 @@ The YAML has the parameters above and `csv_path`, a CSV file with one row per im
 
 Any other column of the CSV overrides the YAML for that row. A blank cell keeps the value of the YAML. A row that fails does not stop the batch.
 
-The table `<output_folder>/<csv name>_results.csv` has one row per image, with an `error` column for a row that failed. Its `final_output_path` column has the seeds of each row.
+The table `<output_folder>/<csv name>_results.csv` has one row per image, with an `error` column for a row that failed. A row that fails, also on a wrong value in its config, is printed with its error and the next image runs; the table is saved after every image. Its `final_output_path` column has the seeds of each row.

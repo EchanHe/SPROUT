@@ -1,11 +1,11 @@
 # The input img_path of input image
 img_path: "./demo_data/dog_img.tif"
 
-# num of threads, it would be best to match the length of target_thresholds
+# num of threads, it would be best to match the number of thresholds
 num_threads: 3
 
 # A list of thresholds for seed generation
-# Seeds will be generated based on each individual threshold
+# Seeds will be generated based on each individual threshold, so any order works
 thresholds: [210,220,230]
 
 # An int for the erosion iteration for seed generation
@@ -32,10 +32,10 @@ output_folder: "./result/demo_seeds"
 # workspace: ""
 
 
-# The upper thresholds, should be bigger than threshold
+# The upper thresholds: one per threshold, each >= its threshold
 # Can be one number or a list, should be same length as the thresholds
-# If specified, if you want binary to be img>= threshold & img<=upper_threshold
-# upper_thresholds: [50,60]
+# If specified, the binary is img >= threshold & img <= upper_threshold
+# upper_thresholds: [255,255,255]
 
 # Path to boundary image. Defaults is None.
 # boundary_path: './data/boundary.tif'

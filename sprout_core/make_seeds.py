@@ -261,7 +261,9 @@ def make_seeds(**kwargs):
     thresholds = kwargs.get('thresholds', None) 
     upper_thresholds = kwargs.get('upper_thresholds', None) 
 
-    thresholds, upper_thresholds = config_core.check_and_assign_thresholds(thresholds, upper_thresholds)
+    # every threshold makes its own seeds: any order works
+    thresholds, upper_thresholds = config_core.check_and_assign_thresholds(thresholds, upper_thresholds,
+                                                                           check_order=False)
     
  
     segments = kwargs.get('segments', None)  

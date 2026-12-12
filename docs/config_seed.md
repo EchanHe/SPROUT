@@ -14,7 +14,7 @@ This configuration file defines the arguments used for seed generation in SPROUT
 | Parameter         | Required | Type               | Description |
 |-------------------|----------|--------------------|-------------|
 | `img_path`        | ✅        | `str`              | Path to the input image file (must end with `.tif` or `.tiff`). |
-| `thresholds`      | ✅        | `int` or `list`    | A list (or single value) of lower thresholds for the initial segmentation. Seeds will be generated for each threshold. |
+| `thresholds`      | ✅        | `int` or `list`    | A list (or single value) of lower thresholds for the initial segmentation. Seeds will be generated for each threshold on its own, so any order works. |
 | `erosion_steps`   | ✅        | `int`              | Number of erosion iterations. Seeds will be saved after each step up to this number. |
 | `segments`        | ✅        | `int`              | The number of largest connected components to retain during segmentation. |
 | `output_folder`   | ✅        | `str`              |  Root directory for saving seeds and metadata. The final output will be saved in a subfolder named after `base_name`. If `base_name` is not set, the base name will default to the input image filename (without extension). |
@@ -79,7 +79,7 @@ Templates of the configuration file and the csv file for seeds can be found at: 
 
 In addition, all **required seed parameters** (`thresholds`, `erosion_steps`, `segments`, etc.) must be either: Globally defined in the YAML file, **or** Provided per image in the CSV file
 
-The table `<output_folder>/<csv name>_results.csv` has one row per image, with an `error` column for a row that failed.
+The table `<output_folder>/<csv name>_results.csv` has one row per image, with an `error` column for a row that failed. A row that fails, also on a wrong value in its config, is printed with its error and the next image runs; the table is saved after every image.
 
 
 ### Example

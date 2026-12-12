@@ -1291,28 +1291,20 @@ def merge_overlayed_classes(mask1, mask2, merged=True):
 
 ### Checkings:
 def check_tiff_files(tifffile_list):
-    """Do a quick check on whether all tiff files exist 
+    """Check that every TIFF exists and opens, before a batch starts.
 
-    Args:
-        tifffile_list (_type_): list of tiff files
+    Reads only the header of each file, not the image: a batch of large scans
+    is not loaded twice.
     """
-    
-    # Iterate over the 'seg_file' column in the DataFrame
-    
     for file_path in tifffile_list:
-        # Check if the file exists
-        # print(file_path)
         if not os.path.isfile(file_path):
             raise FileNotFoundError(f"File does not exist: {file_path}")
         try:
-            # Attempt to open the file using tifffile.imread
-            tifffile.imread(file_path)
+            with tifffile.TiffFile(file_path) as tif:
+                tif.series[0].shape
         except Exception as e:
-            print(f"File at index {file_path} cannot be opened. Error: {e}")
+            print(f"File {file_path} cannot be opened. Error: {e}")
             raise
-    
-    # Release variables (optional in Python, done automatically by garbage collection)
-    # del df
 
 
 def check_files(file_list):

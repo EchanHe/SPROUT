@@ -3,6 +3,7 @@ import json
 import os
 import psutil
 import shutil
+import traceback
 
 import pandas as pd
 import numpy as np
@@ -308,7 +309,7 @@ def check_and_assign_threshold(threshold, upper_threshold):
         raise ValueError(f"Upper threshold must be greater than the threshold. Found threshold={threshold} and upper_threshold={upper_threshold}.")
     return threshold, upper_threshold
 
-def check_and_assign_thresholds(thresholds, upper_thresholds, reverse=False):
+def check_and_assign_thresholds(thresholds, upper_thresholds, reverse=False, check_order=True):
     """
     Validate and standardize lists of thresholds and upper thresholds.
 
@@ -320,6 +321,9 @@ def check_and_assign_thresholds(thresholds, upper_thresholds, reverse=False):
         Upper threshold(s). Can be None.
     reverse : bool, default=False
         Whether to check that thresholds are decreasing instead of increasing.
+    check_order : bool, default=True
+        Whether to check the order of the thresholds at all. False where every
+        threshold is used on its own (make_seeds): any order works there.
 
     Returns
     -------
@@ -362,7 +366,7 @@ def check_and_assign_thresholds(thresholds, upper_thresholds, reverse=False):
             if up is not None and up < th:
                 raise ValueError(f"Each upper_threshold must be greater than its corresponding threshold. Found thresholds[{i}]={th} and upper_thresholds[{i}]={up}.")
     
-    if reverse:
+    if check_order and reverse:
         # Ensure thresholds are equal or strictly decreasing
         if any(thresholds[i+1] > thresholds[i] for i in range(len(thresholds)-1)):
             raise ValueError("Thresholds must be equal or strictly decreasing.")
@@ -379,7 +383,7 @@ def check_and_assign_thresholds(thresholds, upper_thresholds, reverse=False):
                     f"Each threshold must be <= its upper_threshold. "
                     f"Found thresholds[{i}]={lo} > upper_thresholds[{i}]={up}."
                 )
-    else:
+    elif check_order:
         # Ensure thresholds are equal or strictly increasing
         if any(thresholds[i] > thresholds[i+1] for i in range(len(thresholds)-1)):
             raise ValueError("Thresholds must be equal or strictly increasing.")
@@ -531,6 +535,57 @@ def batch_results_path(output_folder, csv_path):
     return os.path.join(output_folder, os.path.splitext(os.path.basename(csv_path))[0] + "_results.csv")
 
 
+def read_batch(file_path):
+    """A batch YAML and its CSV: (the YAML config without csv_path, the table, the results table path)."""
+    print(f"processing config the file {file_path}")
+    with open(file_path, 'r', encoding='utf-8') as f:
+        yaml_config = yaml.safe_load(f)
+    print("Config for pipeline")
+    for key, value in yaml_config.items():
+        print(f"\t{key}: {value}")
+    csv_path = yaml_config.pop("csv_path")
+    df = pd.read_csv(csv_path)
+    return yaml_config, df, batch_table_path(yaml_config, df, csv_path)
+
+
+def batch_table_path(yaml_config, df, csv_path):
+    """The results table of a batch: in the YAML output_folder, or else in the first row's."""
+    output_folder = yaml_config.get("output_folder")
+    if not output_folder and "output_folder" in df and df["output_folder"].notna().any():
+        output_folder = df["output_folder"].dropna().iloc[0]
+    if not output_folder:
+        raise ValueError("'output_folder' is missing: set it in the YAML or in the CSV.")
+    return batch_results_path(output_folder, csv_path)
+
+
+def run_batch_rows(df, results_path, run_row):
+    """Run run_row(row) on every row of a batch table; run_row returns {column: value} for its row.
+
+    A row that fails (a wrong value in its config too) is printed with its traceback and written
+    to its 'error' cell, and the next row runs. The table is saved after every row, so a batch
+    stopped halfway keeps the rows it did.
+    """
+    rows = list(df.iterrows())          # the result columns written below are not read back as config
+    failed = []
+    for index, row in rows:
+        name = row.get("img_path", f"row {index}")
+        try:
+            for column, value in (run_row(dict(row)) or {}).items():
+                df.loc[index, column] = value
+        except Exception as e:
+            print(f"Error occurs when processing {name}: {e}")
+            traceback.print_exc()
+            df.loc[index, "error"] = str(e)
+            failed.append(name)
+        df.to_csv(results_path, index=False)
+
+    print(f"\nBatch done: {len(rows) - len(failed)} of {len(rows)} succeeded, {len(failed)} failed.")
+    for name in failed:
+        print(f"    failed: {name}")
+    print(f"Results table: {results_path}")
+    return df
+
+
 def warn_earlier_results(folder):
     """Results of an earlier run in this folder are overwritten: say so."""
     if os.path.isdir(folder) and any(os.scandir(folder)):
@@ -630,6 +685,9 @@ def validate_input_yaml(config, rules):
                 else:
                     errors.append(f"Parameter '{param}' should be of type {rule['type'].__name__}, got {type(value).__name__}.")
                 continue
+
+            if isinstance(value, list) and "min_length" in rule and len(value) < rule["min_length"]:
+                errors.append(f"Parameter '{param}' needs at least {rule['min_length']} value(s), got {value}.")
 
             # If list, check exact length (only for rules with "length", e.g. one value per axis)
             if isinstance(value, list) and "length" in rule and len(value) != rule["length"]:
