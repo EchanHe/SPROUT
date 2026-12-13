@@ -15,6 +15,8 @@
 - Adaptive seed: a region splits only into two or more parts that count (at least `min_size` voxels and more than `min_split_ratio` of it); otherwise it keeps its shape. Specks no longer shrink a seed or make a thin part disappear. With the defaults (`min_size` 1, `min_split_ratio` 0) the results do not change. `adaptive_seed_steps.csv` has no `shrunk` and `dropped` columns (now always 0).
 
 ### Changed
+- Seeds: thresholds in any order (each threshold makes its own seeds); a decreasing list such as `[56899, 32513]` was refused. The batch seeds template showed one.
+- Batch runs: a row with a wrong value in its config is written to its `error` cell and the next image runs (it ended the batch); the error is printed with its traceback; the results table is saved after every image, and a summary says how many failed. The TIFF check before a batch reads only the file headers.
 - napari: layers of another shape are greyed out, "(shape mismatch)", in Seeds, Grow, Prompt (AI) and Edit > Merge, and Import YAML does not pick them.
 - napari Edit > Merge: rows Into / Add / Added IDs (Keep, Shift up).
 - `sprout`: a missing config or option gives a short message and where to find templates and docs, not a traceback.
