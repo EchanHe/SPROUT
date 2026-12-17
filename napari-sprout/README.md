@@ -23,6 +23,6 @@ Start napari and open **Plugins → SPROUT**. Videos: [SPROUT playlist](https://
 
 ## Cite
 
-Y. He, M. Camaiti, L.E. Roberts, J.M. Mulqueeney, E. Ioannou, M. Didziokas, A. Goswami. *SPROUT: A User-friendly, Scalable Toolkit for Multi-class Segmentation of Volumetric Images.* [bioRxiv 2024](https://www.biorxiv.org/content/10.1101/2024.11.22.624847v2.abstract).
+Y. He, M. Camaiti, L.E. Roberts, J.M. Mulqueeney, E. Ioannou, M. Didziokas, A. Goswami. *SPROUT: a user-friendly and scalable toolkit for multi-class segmentation of volumetric images.* Nature Communications (2026). [doi:10.1038/s41467-026-80285-2](https://doi.org/10.1038/s41467-026-80285-2)
 
 MIT License.

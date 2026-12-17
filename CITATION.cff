@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
+message: "If you use SPROUT, please cite the paper below (preferred-citation)."
 title: "SPROUT: A User-friendly, Scalable Toolkit for Multi-class Segmentation of Volumetric Images"
 type: software
 authors:
@@ -19,3 +19,32 @@ keywords:
   - volumetric images
   - micro-CT
   - image analysis
+preferred-citation:
+  type: article
+  title: "SPROUT: a user-friendly and scalable toolkit for multi-class segmentation of volumetric images"
+  authors:
+    - family-names: He
+      given-names: Yichen
+      orcid: "https://orcid.org/0000-0003-3464-7526"
+    - family-names: Camaiti
+      given-names: Marco
+      orcid: "https://orcid.org/0000-0002-7388-4586"
+    - family-names: Roberts
+      given-names: Lucy E.
+      orcid: "https://orcid.org/0000-0002-1293-8667"
+    - family-names: Mulqueeney
+      given-names: James M.
+      orcid: "https://orcid.org/0000-0003-3502-745X"
+    - family-names: Ioannou
+      given-names: Eleftherios
+      orcid: "https://orcid.org/0000-0003-3892-2492"
+    - family-names: Didziokas
+      given-names: Marius
+      orcid: "https://orcid.org/0009-0008-5382-2493"
+    - family-names: Goswami
+      given-names: Anjali
+      orcid: "https://orcid.org/0000-0001-9465-810X"
+  journal: "Nature Communications"
+  year: 2026
+  doi: "10.1038/s41467-026-80285-2"
+  url: "https://doi.org/10.1038/s41467-026-80285-2"

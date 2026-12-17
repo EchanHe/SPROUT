@@ -42,8 +42,24 @@ Click [here](https://www.youtube.com/watch?v=4DHI1gs1lzc&list=PL8tsvVKJ9n6FjYYpl
 **SPROUT (Semi-automated Parcellation of Region Outputs Using Thresholding and Transformation)**  
 SPROUT is an interpretable workflow for semi-automated, multi-class segmentation of volumetric images (e.g., CT, MRI). It requires no training data and is designed for researchers facing challenging segmentation tasks, such as structures with fine details or weak boundaries, where data for deep learning is scarce. 
   
-**Y. He, M. Camaiti, L.E. Roberts, J.M. Mulqueeney, E. Ioannou, M. Didziokas, A. Goswami. 2024.**  
-[*SPROUT: A User-friendly, Scalable Toolkit for Multi-class Segmentation of Volumetric Images*](https://www.biorxiv.org/content/10.1101/2024.11.22.624847v2.abstract)  
+If you use SPROUT, please cite:
+
+**Y. He, M. Camaiti, L.E. Roberts, J.M. Mulqueeney, E. Ioannou, M. Didziokas, A. Goswami. 2026.**  
+[*SPROUT: a user-friendly and scalable toolkit for multi-class segmentation of volumetric images*](https://doi.org/10.1038/s41467-026-80285-2). *Nature Communications*.
+
+<details>
+<summary>BibTeX</summary>
+
+```bibtex
+@article{He2026SPROUT,
+  title   = {SPROUT: a user-friendly and scalable toolkit for multi-class segmentation of volumetric images},
+  author  = {He, Yichen and Camaiti, Marco and Roberts, Lucy E. and Mulqueeney, James M. and Ioannou, Eleftherios and Didziokas, Marius and Goswami, Anjali},
+  journal = {Nature Communications},
+  year    = {2026},
+  doi     = {10.1038/s41467-026-80285-2}
+}
+```
+</details>
 
 
 ## Install
