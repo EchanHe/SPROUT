@@ -15,23 +15,18 @@
 ## Visualize by Meshes
 SPROUT provide scripts to generate meshes for visualisation.
 
-### **`make_mesh.py`**
-Generates meshes for segmentations.
+### **`make_mesh`**
+Generates meshes for segmentations. It needs the mesh extra: `pip install "sprout-seg[mesh]"`.
    - **Usage**:
-      - Run with the default configuration:  
+      - Run with a configuration:  
          ```bash
-         python make_mesh.py  
+         python -m sprout_core.make_mesh <config>.yaml  
          ```
-         *(Reads the `./make_mesh.yaml` file)*  
-      - Run with a custom configuration:  
+      - The example, in a clone of this repository:  
          ```bash
-         python make_mesh.py <config>.yaml  
+         python -m sprout_core.make_mesh ./template/make_mesh.yaml
          ```
-      - Run with a custom configuration:  
-         ```bash
-         python make_mesh.py ./template/make_mesh.yaml
-         ```
-      An example YAML configuration file is available at `./template/make_mesh.yaml`, which generates meshes for the grown results from the example in the `PipelineGrow.py`
+      The example configuration `./template/make_mesh.yaml` makes meshes of the grown result of the dog demo, so run `sprout --grow --config ./template/make_grow.yaml` first.
 
    - **Key Parameters**:  
       - `img_path`: Path to the input segmentation. (Specify **either** `img_path` or `input_folder`)  
@@ -53,7 +48,7 @@ Meshes use a 10-color cyclic colormap, where class IDs 1–10 map to distinct co
 
 
 ## Avizo Addons
-Addon scripts are saved in `./avizo` folder. 
+Addon scripts are saved in `./plugins/avizo` folder. 
 Change the extension from `py` to `pyscro`, and drag into AVIZO's `Project View` to use it.
 
 ### **`PreProcess.py`**  
@@ -73,7 +68,7 @@ Additionally, it automatically creates all essential objects useful for preproce
 
 **Transformations (e.g., rotations)** are not currently supported and must be performed separately.
 
-### **`LoadVisFiles.py`**  
+### **`LoadVisLabels.py`**  
 
 It is a script designed to batch process and visualize segmentation labels in AVIZO.
 
@@ -89,7 +84,7 @@ Performs the same tasks described in the Helper Functions for Editing section, c
 
 ## **ImageJ Macros**  
 
-SPROUT provides ImageJ macros (`.ijm` files) in the `./plugins` folder to facilitate segmentation visualization and editing within ImageJ. These macros are **recommended for use with 2D images**.  
+SPROUT provides ImageJ macros (`.ijm` files) in the `./plugins/imagej` folder to facilitate segmentation visualization and editing within ImageJ. These macros are **recommended for use with 2D images**.  
 
 You can either **run the scripts directly in the Macro Editor** or **install the `.ijm` files** for easier access. Refer to the official ImageJ [documentation](https://imagej.net/ij/developer/macro/macros.html) for detailed instructions on macro installation and usage.  
 

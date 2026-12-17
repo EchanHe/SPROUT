@@ -104,7 +104,7 @@ A configuration file is provided in `./template/make_adaptive_seed.yaml`. Run wi
 sprout --adaptive_seed --config ./template/make_adaptive_seed.yaml
 ```
 
-The process finishes in around 8 minutes (4 threads).
+The process takes a few minutes (it runs on one thread).
 
 The final cleanup can be done interactively with the **Edit** panel of napari-sprout.
 
