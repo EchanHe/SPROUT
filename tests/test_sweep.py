@@ -89,6 +89,15 @@ def test_connectivity_is_no_longer_a_key(tmp_path):
         run(config(tmp_path, connectivity=1))
 
 
+def test_connectivity_3_of_the_1_1_0_template_still_runs(tmp_path, capsys):
+    """It is what SPROUT does now, so the config of 1.1.0's template runs, with a note, and gives the same."""
+    plain = tifffile.imread(run(config(tmp_path)) / "FINAL_sweep_seed.tif")
+    old = run(config(tmp_path, connectivity=3, output_folder=str(tmp_path / "old")))
+    assert "'connectivity' is no longer used" in capsys.readouterr().out
+    assert np.array_equal(tifffile.imread(old / "FINAL_sweep_seed.tif"), plain)
+    assert "connectivity" not in yaml.safe_load((old / "used_config.yaml").read_text(encoding="utf-8"))
+
+
 def corner_image(ndim):
     """Two blocks that touch only at their corners: one region, as everywhere in SPROUT."""
     img = np.zeros((6, 12, 12), np.uint8)

@@ -1267,8 +1267,7 @@ class PromptTab(QWidget):
                                                        "YAML Files (*.yaml *.yml);;All Files (*)")
             if not file_path:
                 return None
-        with open(file_path) as f:
-            cfg = yaml.safe_load(f) or {}
+        cfg = config_core.load_yaml(file_path) or {}
         notes = []
         unknown = [k for k in cfg if k not in YAML_RULES]
         if unknown:

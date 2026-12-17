@@ -9,9 +9,11 @@ from sprout_core.batch_grow import run_batch_grow
 from sprout_core.batch_seeds import run_batch_adaptive_seed, run_batch_seeds, run_batch_sweep_adaptive_seed
 
 import os
+import sys
 from pathlib import Path
 
 from sprout_core import __version__
+from sprout_core.config_core import ConfigError
 
 HINT = "Templates: sprout --template <step>. Docs: https://github.com/EchanHe/SPROUT"
 
@@ -42,15 +44,16 @@ def template_dir():
 def write_template(step, batch):
     command, single, batch_yaml, csv = TEMPLATES[step]
     names = [batch_yaml, csv] if batch else [single]
-    here = [name for name in names if Path(name).exists()]
-    if here:
-        print(f"[ERROR] {', '.join(here)} already here, not overwritten.")
+    if Path(names[0]).exists():
+        print(f"[ERROR] {names[0]} already here, not overwritten.")
         return 1
-    for name in names:
+    kept = [name for name in names if Path(name).exists()]      # a CSV: batch seeds and adaptive seed share one
+    new = [name for name in names if name not in kept]
+    for name in new:
         # the batch YAML points to its CSV in template/; here they sit side by side
         Path(name).write_bytes((template_dir() / name).read_bytes().replace(b'"./template/', b'"./'))
-    print(f"Wrote {', '.join(names)}. Edit the paths, then: sprout {command}{' --batch' if batch else ''} "
-          f"--config {names[0]}")
+    print(f"Wrote {', '.join(new)}{f' ({kept[0]} already here, kept)' if kept else ''}. Edit the paths, then: "
+          f"sprout {command}{' --batch' if batch else ''} --config {names[0]}")
     return 0
 
 
@@ -63,6 +66,9 @@ def load_config(path):
         exit(1)
 
 def main():
+    for stream in (sys.stdout, sys.stderr):     # a path that this console cannot show is printed as \uXXXX, not an error
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     parser = Parser(
         description="SPROUT CLI: generate seeds with a YAML config",
         usage=
@@ -135,7 +141,14 @@ def main():
         if args.sam or args.nninteractive:
             print("[WARNING] --sam or --nninteractive is only valid when using --prompt. Ignoring these flags.")
         
-    
+    try:
+        run(args, parser)
+    except ConfigError as e:
+        print(f"[ERROR] {args.config}:\n{e}\n{HINT}")
+        exit(1)
+
+
+def run(args, parser):
     if args.seeds:
         # config = load_config(args.config)
         if args.batch:

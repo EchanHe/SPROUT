@@ -39,7 +39,6 @@ import numpy as np
 import pandas as pd
 import psutil
 import tifffile
-import yaml
 
 import sprout_core.config_core as config_core
 import sprout_core.sprout_core as sprout_core
@@ -464,8 +463,7 @@ def _run_from_dict(config):
 
 
 def run_sweep_adaptive_seed(config_path):
-    with open(config_path, "r", encoding="utf-8") as f:
-        config = yaml.safe_load(f)
+    config = config_core.load_yaml(config_path)
     run_sweep_adaptive_seed_from_dict(config)
 
 

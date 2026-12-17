@@ -6,7 +6,6 @@ import tifffile
 import threading
 from datetime import datetime
 import matplotlib.pyplot as plt
-import yaml
 from skimage.draw import polygon
 from PIL import Image
 import sys
@@ -378,10 +377,8 @@ if __name__ == "__main__":
     print(f"processing config the file {file_path}")
 
     if extension == '.yaml':
-        with open(file_path, 'r') as file:
-            config = yaml.safe_load(file)
-            optional_params = config_core.validate_input_yaml(config, 
-                                                              config_core.input_val_make_mesh)
+        config = config_core.load_yaml(file_path)
+        optional_params = config_core.validate_input_yaml(config, config_core.input_val_make_mesh)
             # downsample_scale = config.get('downsample_scale', 10)
             # step_size = config.get('step_size', 1)
     

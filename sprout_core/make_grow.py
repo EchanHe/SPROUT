@@ -7,7 +7,6 @@ from scipy import ndimage as ndi
 from skimage.morphology import ball, disk
 import tifffile
 from datetime import datetime
-import yaml
 import numpy as np
 import pandas as pd
 import glob
@@ -619,9 +618,8 @@ def run_make_grow(file_path):
     _, extension = os.path.splitext(file_path)
     print(f"processing config the file {file_path}")
     if extension == '.yaml':
-        with open(file_path, 'r') as file:
-            config = yaml.safe_load(file)
-            optional_params = config_core.validate_input_yaml(config, config_core.input_val_make_grow)
+        config = config_core.load_yaml(file_path)
+        optional_params = config_core.validate_input_yaml(config, config_core.input_val_make_grow)
         
     _,log_dict = grow_mp(
         workspace = optional_params['workspace'],

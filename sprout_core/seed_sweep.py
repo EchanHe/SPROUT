@@ -17,7 +17,6 @@ import os
 import re
 import sys
 import time
-import yaml
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -352,8 +351,7 @@ def seed_sweep_erosion(
 
 def run_seed_sweep(config_path):
     """Entry point for YAML-driven seed sweep."""
-    with open(config_path, "r", encoding="utf-8") as f:
-        config = yaml.safe_load(f)
+    config = config_core.load_yaml(config_path)
 
     optional = config_core.validate_input_yaml(config, config_core.input_val_seed_sweep)
 

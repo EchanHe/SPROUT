@@ -11,7 +11,6 @@ import sprout_core.sprout_prompt_core as sprout_prompt_core
 import sprout_core.config_core as config_core
 import tifffile
 import argparse
-import yaml
 
 def parse_args():
     parser = argparse.ArgumentParser(description="SAM segmentation script")
@@ -38,9 +37,8 @@ def run_sam_yaml(file_path):
     print(f"processing config the file {file_path}")
 
     if extension == '.yaml':
-        with open(file_path, 'r') as file:
-            config = yaml.safe_load(file)
-            optional_params = config_core.validate_input_yaml(config, config_core.input_val_sam_run)
+        config = config_core.load_yaml(file_path)
+        optional_params = config_core.validate_input_yaml(config, config_core.input_val_sam_run)
 
     print(config)
     print(optional_params)

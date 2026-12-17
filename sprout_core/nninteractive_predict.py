@@ -812,9 +812,8 @@ def run_nninteractive_yaml(file_path):
     print(f"processing config the file {file_path}")
 
     if extension == '.yaml':
-        with open(file_path, 'r') as file:
-            config = yaml.safe_load(file)
-            optional_params = config_core.validate_input_yaml(config, config_core.input_val_nninteractive_run)
+        config = config_core.load_yaml(file_path)
+        optional_params = config_core.validate_input_yaml(config, config_core.input_val_nninteractive_run)
     
     print(config)
     print(optional_params)

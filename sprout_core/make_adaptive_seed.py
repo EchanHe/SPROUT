@@ -6,7 +6,6 @@ from tifffile import imread, imwrite
 import os,sys
 
 import time
-import yaml
 from scipy.spatial import ConvexHull, QhullError
 
 # Add the lib directory to the system path
@@ -984,9 +983,8 @@ def run_make_adaptive_seed(file_path):
     _, extension = os.path.splitext(file_path)
     print(f"processing config the file {file_path}")
     if extension == '.yaml':
-        with open(file_path, 'r') as file:
-            config = yaml.safe_load(file)
-            optional_params = config_core.validate_input_yaml(config, config_core.input_val_make_adaptive_seed)
+        config = config_core.load_yaml(file_path)
+        optional_params = config_core.validate_input_yaml(config, config_core.input_val_make_adaptive_seed)
             
 
     # Checking if it's merged from erosion of threhsolds

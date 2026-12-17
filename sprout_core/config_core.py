@@ -535,11 +535,20 @@ def batch_results_path(output_folder, csv_path):
     return os.path.join(output_folder, os.path.splitext(os.path.basename(csv_path))[0] + "_results.csv")
 
 
+def load_yaml(file_path):
+    """A YAML config as a dict. UTF-8 (as used_config.yaml is written); else the encoding of this computer."""
+    try:
+        with open(file_path, 'r', encoding='utf-8-sig') as f:
+            return yaml.safe_load(f)
+    except UnicodeDecodeError:
+        with open(file_path, 'r') as f:
+            return yaml.safe_load(f)
+
+
 def read_batch(file_path):
     """A batch YAML and its CSV: (the YAML config without csv_path, the table, the results table path)."""
     print(f"processing config the file {file_path}")
-    with open(file_path, 'r', encoding='utf-8') as f:
-        yaml_config = yaml.safe_load(f)
+    yaml_config = load_yaml(file_path)
     print("Config for pipeline")
     for key, value in yaml_config.items():
         print(f"\t{key}: {value}")
@@ -609,7 +618,12 @@ def check_file_extension(file_path):
 
 
 RENAMED = {"min_area": "min_size", "save_intermediate": "save_every_iter"}    # sweep keys before 1.1.0
-REMOVED = {"connectivity": "regions that touch at a corner are one region, as everywhere in SPROUT"}   # 1.1.1
+# key: (the value that is what SPROUT does now, why it is gone). 1.1.0's sweep template had connectivity: 3
+REMOVED = {"connectivity": (3, "regions that touch at a corner are one region, as everywhere in SPROUT")}
+
+
+class ConfigError(ValueError):
+    """A config that cannot run; the message lists what to change."""
 
 
 def validate_input_yaml(config, rules):
@@ -620,7 +634,11 @@ def validate_input_yaml(config, rules):
         if key in RENAMED and key not in rules:
             errors.append(f"'{key}' is now '{RENAMED[key]}'.")
         elif key in REMOVED and key not in rules:
-            errors.append(f"'{key}' is no longer used: {REMOVED[key]}.")
+            same, why = REMOVED[key]
+            if config[key] == same:
+                print(f"[NOTE] '{key}' is no longer used: {why}. {key}: {same} gave the same; the line can go.")
+            else:
+                errors.append(f"'{key}' is no longer used: {why}.")
         elif rules.get(key, {}).get("unused"):
             print(f"[NOTE] '{key}' is not used: {rules[key]['unused']}.")
         elif key not in rules:
@@ -727,7 +745,7 @@ def validate_input_yaml(config, rules):
 
 
     if errors:
-        raise ValueError("\n".join(errors) + "\n\nPlease check README.md and templates .yaml file in the ./template/ folder")
+        raise ConfigError("\n".join(errors))
 
     print("Config file is valid!\n")
     return optional_values

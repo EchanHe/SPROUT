@@ -366,8 +366,8 @@ def make_seeds(**kwargs):
     end_time = datetime.now()
     running_time = end_time - start_time
     total_seconds = running_time.total_seconds()
-    minutes, _ = divmod(total_seconds, 60)
-    print(f"Running time:{minutes}")
+    minutes, s = divmod(total_seconds, 60)
+    print(f"Running time:{minutes} minutes {round(s,2)} sec")
 
     for output_seed_sub_folder in output_seed_sub_folders:
         log_dict["output_seed_sub_folders"].append(output_seed_sub_folder)
@@ -421,9 +421,8 @@ def run_make_seeds(file_path):
     print(f"processing config the file {file_path}")
 
     if extension == '.yaml':
-        with open(file_path, 'r') as file:
-            config = yaml.safe_load(file)
-            optional_params = config_core.validate_input_yaml(config, config_core.input_val_make_seeds)
+        config = config_core.load_yaml(file_path)
+        optional_params = config_core.validate_input_yaml(config, config_core.input_val_make_seeds)
             
 
     

@@ -31,6 +31,7 @@ import os
 import time
 
 from sprout_core.make_grow import grow_mp
+from sprout_core.config_core import load_yaml
 from sprout_core import roi as R
 from sprout_core.sprout_core import cast_labels
 from sprout_core.roi import RoiError
@@ -639,8 +640,7 @@ class SeedGrowthWidget(QWidget):
         if file_path:
             notes = []
             try:
-                with open(file_path, "r") as f:
-                    params = yaml.safe_load(f)
+                params = load_yaml(file_path)
 
                 # Map flat YAML keys to main and advanced parameter dictionaries
                 main_params_to_set = {}

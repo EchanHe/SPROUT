@@ -28,6 +28,7 @@ import os
 import time
 import weakref
 from sprout_core.make_seeds import make_seeds
+from sprout_core.config_core import load_yaml
 from sprout_core.make_adaptive_seed import make_adaptive_seed_thre, make_adaptive_seed_ero
 from sprout_core.make_sweep_adaptive_seed import make_sweep_adaptive_seed
 from sprout_core import roi as R
@@ -918,8 +919,7 @@ class SeedGenerationWidget(QWidget):
         if file_path:
             notes = []
             try:
-                with open(file_path, "r") as f:
-                    params = yaml.safe_load(f)
+                params = load_yaml(file_path)
 
                 # Map flat YAML keys to main and advanced parameter dictionaries
                 main_params_to_set = {}
