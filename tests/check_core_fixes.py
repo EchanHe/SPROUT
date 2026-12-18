@@ -139,7 +139,7 @@ seeds, _ = quiet(ms.make_seeds, img=dog, thresholds=[140, 160], upper_thresholds
                  base_name="dog", return_for_napari=True)
 files = {os.path.basename(p): p for p in glob.glob(str(out / "**" / "*.tif"), recursive=True)}
 dts = sorted({str(a.dtype) for a in seeds.values()})
-same = all(np.array_equal(a, tifffile.imread(files[k.split("_", 2)[-1]])) for k, a in seeds.items())
+same = all(np.array_equal(a, tifffile.imread(files[k[k.index("seed_"):]])) for k, a in seeds.items())
 ok(len(seeds) == 6 and all(a.dtype == sc.label_dtype(int(a.max()), np.uint16) for a in seeds.values()) and same,
    f"{len(seeds)} seeds, dtypes {dts} (expected {sc.label_dtype(6, np.uint16)}), values == files: {same}")
 

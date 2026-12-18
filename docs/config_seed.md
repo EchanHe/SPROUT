@@ -53,7 +53,7 @@ In `<output_folder>/<base_name>/`:
 
 | File | Content |
 |---|---|
-| `<footprint>/seed_ero_<n>_thre<lower>_<upper>_segs_<segments>.tif` | The seeds of each threshold after `n` erosions (`n` from 0 to `erosion_steps`). The folder is the footprint, or `custom_footprints` for a list. Use one as `seg_path` of [growth](./config_grow.md). |
+| `<footprint>/seed_ero_<n>_thre<lower>_<upper>_segs_<segments>.tif` | The seeds of each threshold after `n` erosions (`n` from 0 to `erosion_steps`). The folder is the footprint, or `custom_footprints` for a list of different ones. Use one as `seg_path` of [growth](./config_grow.md). |
 | `<footprint>/seed_log.json` | Per threshold and erosion: the size of each region, and the time of the run. |
 | `.ply` files | With `is_make_meshes`: meshes of the seeds. |
 | `used_config.yaml` | Every parameter of the run, the defaults filled in, and the SPROUT version. It is also a config: `sprout --seeds --config used_config.yaml` runs it again (relative paths are from the folder you run in). |

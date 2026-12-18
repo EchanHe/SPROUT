@@ -682,6 +682,7 @@ def adaptive_seed_l2s_from_seeds(
     step_log=None,
     verbose=False,
     log_every=1,
+    cancel=None,
 ):
     """Loose-to-strict adaptive seed: shrink / split / disappear events."""
     if min_area < 1:
@@ -741,6 +742,7 @@ def adaptive_seed_l2s_from_seeds(
     del first_seed
     removed_count = 0                            # disappeared seeds that are not kept
     for seed_index in range(1, len(array_seeds)):    # not enumerate: it keeps a step while the next is read
+        check_cancel(cancel)
         seed = array_seeds[seed_index]
         step_start = time.perf_counter()
         old_seed_ids = np.flatnonzero(_bincount(combine_seed, next_seed_id))

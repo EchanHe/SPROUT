@@ -29,10 +29,10 @@ import numpy as np
 
 from sprout_core.prompt_engine import EngineOutOfMemory, PromptEngine, PromptEngineError, is_oom
 
-INSTALL_HINT = ("nnInteractive is not installed in this Python environment. Install: "
-                "`pip install nninteractive` (needs PyTorch; for a GPU install the CUDA build of torch "
-                "first, see pytorch.org). Prompts can still be generated and exported.\n"
-                f"Python in use: {sys.executable}")
+# the environment first: a launcher copied from another environment runs that one's Python
+INSTALL_HINT = (f"nnInteractive is not installed in this Python environment: {sys.prefix}\n"
+                'Install: `pip install "sprout-seg[ai]"` (needs PyTorch; for a GPU install the CUDA build of torch '
+                "first, see pytorch.org). Prompts can still be generated and exported.")
 
 OOM_HINT = ("Out of GPU memory. Use an ROI (the model then runs on a smaller crop), close other "
             "programs that use the GPU, or switch to the CPU (very slow).")

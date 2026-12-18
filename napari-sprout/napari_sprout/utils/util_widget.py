@@ -493,6 +493,16 @@ class MainSeedParamWidget(_ParamGroup):
         grid.addWidget(self.erosion_spin, 1, 3)
         grid.addWidget(self.param_labels[3], 2, 0)
         grid.addWidget(self.segments_spin, 2, 1)
+        # the direction of a sweep's combine (the YAML's `direction`); the Seeds tab greys it for the other methods
+        self.direction_combo = QComboBox()
+        self.direction_combo.addItem("Strict to loose", "strict_to_loose")
+        self.direction_combo.addItem("Loose to strict", "loose_to_strict")
+        self.direction_combo.setToolTip("Sweep: combine from the strictest step (seeds start small and grow)\n"
+                                        "or from the loosest (seeds start large and split).")
+        self.direction_combo.setEnabled(False)
+        # on its own row, as Method: next to Segments the panel needed a horizontal scrollbar at 500 px
+        grid.addWidget(QLabel("Direction"), 3, 0)
+        grid.addWidget(self.direction_combo, 3, 1, 1, 3)
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(4, 1)
         layout.addLayout(grid)
@@ -538,7 +548,7 @@ class MainSeedParamWidget(_ParamGroup):
         if len(footprints) == 0:
             footprints = None
         elif len(footprints) == 1:
-            footprints = footprints * self.erosion_spin.value()
+            footprints = footprints[0]          # one row: this footprint at every step, and in the names
         elif len(footprints) != self.erosion_spin.value():
             raise ValueError(
                 f"Add {self.erosion_spin.value()} footprints (one per erosion step), got {len(footprints)}"
@@ -552,6 +562,7 @@ class MainSeedParamWidget(_ParamGroup):
             "erosion_steps": self.erosion_spin.value(),
             "footprints": footprints,
             "seed_method": self.seed_method_combo.currentText() if self.seed_method_combo else None,
+            "direction": self.direction_combo.currentData(),
         }
 
     def set_params(self, params):
@@ -569,6 +580,11 @@ class MainSeedParamWidget(_ParamGroup):
 
         if "segments" in params:
             self.segments_spin.setValue(params["segments"])
+
+        if "direction" in params:
+            index = self.direction_combo.findData(params["direction"])
+            if index >= 0:
+                self.direction_combo.setCurrentIndex(index)
 
     def _get_footprints(self):
         """Get footprints from the footprint table."""
@@ -641,10 +657,10 @@ class MainSeedParamWidget(_ParamGroup):
         return changed
     
     def set_footprints(self, footprints):
-        """Footprint table rows from a list (YAML import); None or [] = no rows."""
+        """Footprint table rows from a name or a list (YAML import); None or [] = no rows."""
         self.footprint_table.setRowCount(0)
         self._footprints_set = True
-        for fp in footprints or []:
+        for fp in [footprints] if isinstance(footprints, str) else footprints or []:
             self._add_footprint_row()
             combo = self.footprint_table.cellWidget(self.footprint_table.rowCount() - 1, 0)
             if combo is None:

@@ -44,8 +44,9 @@ class SeedWorker:
                     min_size=5, min_split_ratio=0.01, min_split_total_ratio=0,
                     save_every_iter=True, init_segments=None,last_segments=None,
                     split_size_limit=(None, None), split_convex_hull_limit=(None, None),
-                    roi=None
+                    roi=None, direction="strict_to_loose"
                     ):
+        self.direction = direction
         self.roi = roi   # sprout_core.roi.Roi or None (whole image)
         ## Parameters for both original and adaptive seed making
         self.seed_mode = seed_mode  # "Original", "Adaptive (Erosion)", "Adaptive (Thresholds)", or one of SWEEP_METHODS
@@ -178,6 +179,7 @@ class SeedWorker:
                     base_name=self.base_name,
                     min_size=self.min_size,
                     save_every_iter=self.save_every_iter,
+                    direction=self.direction,
                     cancel=cancel, progress=progress
                 )
             jobs.check_cancel(cancel)         # Stop after the last step: no layers either
@@ -496,6 +498,7 @@ class SeedGenerationWidget(QWidget):
     def _on_method_changed(self, method):
         """Grey what the method does not use."""
         self.advanced_params_box.set_method(method)
+        self.main_param_widget.direction_combo.setEnabled(method in SWEEP_METHODS)
         # an erosion sweep is sequential; the adaptive seed runs on one thread since 1.1.0 (faster than on many before)
         adaptive = method.startswith("Adaptive")
         self.main_param_widget.thread_spin.setEnabled(method != SWEEP_EROSION and not adaptive)
@@ -785,7 +788,7 @@ class SeedGenerationWidget(QWidget):
                 last_segments=None,  # Add if needed
                 split_size_limit = advance_params['split_size_limit'],
                 split_convex_hull_limit = advance_params['split_convex_hull_limit'],
-                roi=roi
+                roi=roi, direction=main_params['direction']
             )
             self.worker = self.run_control.start(
                 worker.run, "Seed generation",
@@ -940,7 +943,7 @@ class SeedGenerationWidget(QWidget):
                 # Main parameters
                 main_keys = ["seed_method", "thresholds",
                              "upper_thresholds", "erosion_steps",
-                             "segments", "num_threads", "footprints"]
+                             "segments", "num_threads", "footprints", "direction"]
                 for key in main_keys:
                     if key in params:
                         main_params_to_set[key] = params[key]
@@ -1028,6 +1031,8 @@ class SeedGenerationWidget(QWidget):
                 all_params = {}
                 all_params.update(main_params)
                 all_params.update(advanced_params)
+                if all_params.get("seed_method") not in SWEEP_METHODS:
+                    all_params.pop("direction", None)         # a sweep's option
 
                 # the files of the input layers
                 unsaved = []

@@ -12,12 +12,12 @@
   "seeds/dog/INTER_thre_140_255_ero_1.tif": "42a120551d0f564c8eb6a85ed7a8324de743356b593ef0b4c6c72ab0ab5e163f",
   "seeds/dog/INTER_thre_140_255_ero_2.tif": "fd41ed78a8aacfd049b5ec96beed838e170bfdc00f212260965fd61dad53e185",
   "seeds/dog/INTER_thre_140_255_ero_3.tif": "9dfa66c82c6ca7a06b85c1c162b1a8a6ca6c8f6ce607746d44d8a145e2af03af",
-  "seeds/dog/custom_footprints/seed_ero_0_thre140_255_segs_6.tif": "52da88eab2ff238053e548f6a61ba492d7e7de620b0ec2a89e619f6952553de4",
-  "seeds/dog/custom_footprints/seed_ero_0_thre160_255_segs_6.tif": "fef14047ade1e46ae93c660b1b405d750c54a37081f3c06dbd4237789c356725",
-  "seeds/dog/custom_footprints/seed_ero_1_thre140_255_segs_6.tif": "85c7317d9aa890347805c65ed1826cbd1c489b6bb1d8dc1d9ab4cc26492feb9c",
-  "seeds/dog/custom_footprints/seed_ero_1_thre160_255_segs_6.tif": "660d09ae23a486fcb6c8faae40850a68784c99b28015986c24fa3e54f580cde6",
-  "seeds/dog/custom_footprints/seed_ero_2_thre140_255_segs_6.tif": "73cae5df5888ceb8d7399a18f0be0bdb11625913aa1b6bae324e7760f345134b",
-  "seeds/dog/custom_footprints/seed_ero_2_thre160_255_segs_6.tif": "49f4048a53c59ac339af7c037c1173d4983f2f4c9c548c38ad64811ea4fce5d6"
+  "seeds/dog/ball/seed_ero_0_thre140_255_segs_6.tif": "52da88eab2ff238053e548f6a61ba492d7e7de620b0ec2a89e619f6952553de4",
+  "seeds/dog/ball/seed_ero_0_thre160_255_segs_6.tif": "fef14047ade1e46ae93c660b1b405d750c54a37081f3c06dbd4237789c356725",
+  "seeds/dog/ball/seed_ero_1_thre140_255_segs_6.tif": "85c7317d9aa890347805c65ed1826cbd1c489b6bb1d8dc1d9ab4cc26492feb9c",
+  "seeds/dog/ball/seed_ero_1_thre160_255_segs_6.tif": "660d09ae23a486fcb6c8faae40850a68784c99b28015986c24fa3e54f580cde6",
+  "seeds/dog/ball/seed_ero_2_thre140_255_segs_6.tif": "73cae5df5888ceb8d7399a18f0be0bdb11625913aa1b6bae324e7760f345134b",
+  "seeds/dog/ball/seed_ero_2_thre160_255_segs_6.tif": "49f4048a53c59ac339af7c037c1173d4983f2f4c9c548c38ad64811ea4fce5d6"
  },
  "hist_initial": {
   "boundary_input": {
@@ -83,12 +83,12 @@
   "INTER_thre_140_255_ero_3.tif",
   "Threshold Preview (Grow)",
   "Threshold Preview (Seeds)",
-  "custom_footprints_seed_ero_0_thre140_255_segs_6.tif",
-  "custom_footprints_seed_ero_0_thre160_255_segs_6.tif",
-  "custom_footprints_seed_ero_1_thre140_255_segs_6.tif",
-  "custom_footprints_seed_ero_1_thre160_255_segs_6.tif",
-  "custom_footprints_seed_ero_2_thre140_255_segs_6.tif",
-  "custom_footprints_seed_ero_2_thre160_255_segs_6.tif",
+  "ball_seed_ero_0_thre140_255_segs_6.tif",
+  "ball_seed_ero_0_thre160_255_segs_6.tif",
+  "ball_seed_ero_1_thre140_255_segs_6.tif",
+  "ball_seed_ero_1_thre160_255_segs_6.tif",
+  "ball_seed_ero_2_thre140_255_segs_6.tif",
+  "ball_seed_ero_2_thre160_255_segs_6.tif",
   "dog",
   "dog_boundary",
   "dog_preview_120-220",
@@ -369,7 +369,7 @@
    ],
    "type": "Labels"
   },
-  "custom_footprints_seed_ero_0_thre140_255_segs_6.tif": {
+  "ball_seed_ero_0_thre140_255_segs_6.tif": {
    "data": "52da88eab2ff238053e548f6a61ba492d7e7de620b0ec2a89e619f6952553de4",
    "dtype": "uint16",
    "metadata": {},
@@ -390,7 +390,7 @@
    ],
    "type": "Labels"
   },
-  "custom_footprints_seed_ero_0_thre160_255_segs_6.tif": {
+  "ball_seed_ero_0_thre160_255_segs_6.tif": {
    "data": "fef14047ade1e46ae93c660b1b405d750c54a37081f3c06dbd4237789c356725",
    "dtype": "uint16",
    "metadata": {},
@@ -411,7 +411,7 @@
    ],
    "type": "Labels"
   },
-  "custom_footprints_seed_ero_1_thre140_255_segs_6.tif": {
+  "ball_seed_ero_1_thre140_255_segs_6.tif": {
    "data": "85c7317d9aa890347805c65ed1826cbd1c489b6bb1d8dc1d9ab4cc26492feb9c",
    "dtype": "uint16",
    "metadata": {},
@@ -432,7 +432,7 @@
    ],
    "type": "Labels"
   },
-  "custom_footprints_seed_ero_1_thre160_255_segs_6.tif": {
+  "ball_seed_ero_1_thre160_255_segs_6.tif": {
    "data": "660d09ae23a486fcb6c8faae40850a68784c99b28015986c24fa3e54f580cde6",
    "dtype": "uint16",
    "metadata": {},
@@ -453,7 +453,7 @@
    ],
    "type": "Labels"
   },
-  "custom_footprints_seed_ero_2_thre140_255_segs_6.tif": {
+  "ball_seed_ero_2_thre140_255_segs_6.tif": {
    "data": "73cae5df5888ceb8d7399a18f0be0bdb11625913aa1b6bae324e7760f345134b",
    "dtype": "uint16",
    "metadata": {},
@@ -474,7 +474,7 @@
    ],
    "type": "Labels"
   },
-  "custom_footprints_seed_ero_2_thre160_255_segs_6.tif": {
+  "ball_seed_ero_2_thre160_255_segs_6.tif": {
    "data": "49f4048a53c59ac339af7c037c1173d4983f2f4c9c548c38ad64811ea4fce5d6",
    "dtype": "uint16",
    "metadata": {},

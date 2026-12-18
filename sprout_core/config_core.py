@@ -410,7 +410,8 @@ def check_and_assign_footprint(footprints, erosion_steps , with_folder_name=Fals
     erosion_steps : int
         Number of erosion steps.
     with_folder_name : bool, default=False
-        If True, also return a folder name derived from the footprint.
+        If True, also return a folder name: the footprint, or "custom_footprints" for a list of
+        different ones.
 
     Returns
     -------
@@ -438,8 +439,8 @@ def check_and_assign_footprint(footprints, erosion_steps , with_folder_name=Fals
         check_support_footprint = [footprint in support_footprints for footprint in footprints]
         if not np.all(check_support_footprint):
             raise ValueError(f"footprint {footprints} is invalid, use supported footprints")
-        if with_folder_name:
-            folders = "custom_footprints"
+        if with_folder_name:        # one footprint at every step: its name, as when it is given as a string
+            folders = footprints[0] if len(set(footprints)) == 1 else "custom_footprints"
         
         footprint_list = footprints
     else:

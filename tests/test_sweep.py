@@ -300,6 +300,38 @@ def test_an_array_with_save_every_iter_also_gives_the_seeds_after_each_step(tmp_
     assert used["save_every_iter"] is True
 
 
+@pytest.mark.parametrize("direction, numbers", [("strict_to_loose", [0, 1, 2]), ("loose_to_strict", [2, 1, 0])])
+def test_an_array_in_either_direction_gives_what_a_yaml_gives(tmp_path, direction, numbers):
+    """Direction in napari: the YAML result of that direction (its other options at their defaults) and its files."""
+    layers = from_array(tmp_path, direction=direction, save_every_iter=True)
+    from_yaml = run(config(tmp_path, direction=direction, save_every_iter=True))
+    folder = tmp_path / "array" / "img"
+    assert np.array_equal(layers["img_FINAL_sweep_seed"], result(from_yaml))
+    assert np.array_equal(result(folder), result(from_yaml))
+    steps = [f"after_step_{number:03d}" for number in numbers]             # the order of the combine
+    assert list(layers) == [f"img_{step}" for step in steps] + ["img_FINAL_sweep_seed"]
+    for step in steps:
+        assert np.array_equal(layers[f"img_{step}"],
+                              tifffile.imread(from_yaml / "intermediate" / direction / f"{step}.tif"))
+    assert sorted(p.name for p in (folder / "intermediate").iterdir()) == [direction]
+    assert json.loads((folder / "sweep_metadata.json").read_text(encoding="utf-8"))["direction"] == direction
+    assert yaml.safe_load((folder / "used_config.yaml").read_text(encoding="utf-8"))["direction"] == direction
+    for name in ("sweep_regions.csv", "sweep_steps.csv"):
+        assert (folder / name).read_text(encoding="utf-8") == (from_yaml / name).read_text(encoding="utf-8")
+
+
+def test_an_array_takes_one_direction(tmp_path):
+    with pytest.raises(ValueError, match="direction must be one of"):
+        from_array(tmp_path, direction="both")
+    assert not (tmp_path / "array").exists()
+
+
+def test_stop_ends_the_loose_to_strict_combine_too():
+    steps = [np.ones((4, 4, 4), np.uint8), np.ones((4, 4, 4), np.uint8)]
+    with pytest.raises(sprout_core.Cancelled):
+        combine.adaptive_seed_l2s_from_seeds(steps, cancel=lambda: True)
+
+
 def test_an_array_without_save_every_iter_gives_only_the_final_seeds(tmp_path):
     assert list(from_array(tmp_path)) == ["img_FINAL_sweep_seed"]
     assert not (tmp_path / "array" / "img" / "intermediate").exists()

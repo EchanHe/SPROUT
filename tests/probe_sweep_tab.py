@@ -5,6 +5,7 @@ Sweep in the Seeds tab, one case per run, for test_sweep_tab.py.
 
 Exit code 0: it works. 1: it does not.
 """
+import json
 import os
 import sys
 import tempfile
@@ -17,6 +18,7 @@ ROOT = C.pick_root(sys.argv)
 
 import napari  # noqa: E402
 import numpy as np  # noqa: E402
+import yaml  # noqa: E402
 
 import napari_sprout.widgets.prompt_tab as PT  # noqa: E402
 import napari_sprout.widgets.seed_widget as SWM  # noqa: E402
@@ -110,6 +112,44 @@ def save_mid_results_adds_the_seeds_after_each_step(viewer):
            f"layers {names}, files {files}, {tab.results_label.text()!r}")
 
 
+def direction_loose_to_strict(viewer):
+    tab = sweep_tab(viewer, two_slabs(), [180, 100])
+    combo = tab.main_param_widget.direction_combo
+    on, items = combo.isEnabled(), [combo.itemText(i) for i in range(combo.count())]
+    combo.setCurrentText("Loose to strict")
+    tab.save_every_iter_checkbox.setChecked(True)
+    run(tab)
+    names = [l.name for l in viewer.layers]
+    folder = TMP / "I"
+    made = json.loads((folder / "sweep_metadata.json").read_text())["direction"] if FINAL.is_file() else None
+    mid = sorted(p.name for p in (folder / "intermediate").iterdir()) if (folder / "intermediate").is_dir() else []
+    used = yaml.safe_load((folder / "used_config.yaml").read_text()) if FINAL.is_file() else {}
+    seeds = viewer.layers[LAYER].data if LAYER in viewer.layers else None
+    # loosest first: both slabs are seeds; the lower one is gone at 180 and keeps its last shape
+    result(on and items == ["Strict to loose", "Loose to strict"] and made == "loose_to_strict"
+           and mid == ["loose_to_strict"] and used.get("direction") == "loose_to_strict"
+           and names == ["I", "I_after_step_001", "I_after_step_000", LAYER] and one_id_per_slab(seeds),
+           f"on {on}, {items}, made {made}, mid {mid}, used {used.get('direction')}, layers {names}, "
+           f"{tab.results_label.text()!r}")
+
+
+def direction_goes_through_yaml(viewer):
+    tab = sweep_tab(viewer, two_slabs(), [180, 100])
+    combo = tab.main_param_widget.direction_combo
+    combo.setCurrentText("Loose to strict")
+    tab.export_yaml(str(TMP / "sweep.yaml"))
+    saved = yaml.safe_load((TMP / "sweep.yaml").read_text())
+    combo.setCurrentText("Strict to loose")
+    tab.import_yaml(str(TMP / "sweep.yaml"))
+    C.pump(5)
+    back = combo.currentData()
+    tab.main_param_widget.seed_method_combo.setCurrentText("Original")
+    tab.export_yaml(str(TMP / "original.yaml"))
+    plain = yaml.safe_load((TMP / "original.yaml").read_text())
+    result(saved.get("direction") == "loose_to_strict" and back == "loose_to_strict" and "direction" not in plain,
+           f"saved {saved.get('direction')}, back {back}, Original has it: {'direction' in plain}")
+
+
 def loose_to_strict_thresholds(viewer):
     tab = sweep_tab(viewer, two_slabs(), [100, 180])
     run(tab)
@@ -192,17 +232,17 @@ def each_method_greys_what_it_does_not_use(viewer):
     def on():
         return dict(no_split=box.no_split_spin.isEnabled(), min_size=box.min_size_spin.isEnabled(),
                     mid_results=tab.save_every_iter_checkbox.isEnabled(), threads=params.thread_spin.isEnabled(),
-                    threads_tip=params.thread_spin.toolTip())
+                    threads_tip=params.thread_spin.toolTip(), direction=params.direction_combo.isEnabled())
 
     seen = {}
     for method in ("Sweep (Thresholds)", "Sweep (Erosion)", "Adaptive (Thresholds)", "Adaptive (Erosion)", "Original"):
         combo.setCurrentText(method)
         C.pump(5)
         seen[method] = on()
-    every = dict(no_split=True, min_size=True, mid_results=True, threads=True, threads_tip="")
+    every = dict(no_split=True, min_size=True, mid_results=True, threads=True, threads_tip="", direction=False)
     adaptive = dict(every, threads=False, threads_tip="Not used since 1.1.0")      # one thread since 1.1.0
-    expected = {"Sweep (Thresholds)": dict(every, no_split=False),
-                "Sweep (Erosion)": dict(every, no_split=False, threads=False),
+    expected = {"Sweep (Thresholds)": dict(every, no_split=False, direction=True),
+                "Sweep (Erosion)": dict(every, no_split=False, threads=False, direction=True),
                 "Adaptive (Thresholds)": adaptive, "Adaptive (Erosion)": adaptive, "Original": every}
     items = [combo.itemText(i) for i in range(combo.count())]
     result(seen == expected and items == ["Original", "Adaptive (Erosion)", "Adaptive (Thresholds)", "Sweep (Erosion)",

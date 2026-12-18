@@ -195,8 +195,8 @@ def run(args, parser):
                 import sprout_core.nninteractive_predict as nninteractive_predict
                 import sprout_core.batch_nninteractive as batch_nninteractive
             except ImportError as e:
-                print(f"[ERROR] nnInteractive needs extra packages ({e}). Install them with: "
-                      'pip install "sprout-seg[ai]"')
+                print(f"[ERROR] nnInteractive needs extra packages ({e}) in this Python environment: {sys.prefix}\n"
+                      'Install them with: pip install "sprout-seg[ai]"')
                 exit(1)
             if args.batch:
                 batch_nninteractive.run_batch_nninteractive(args.config)

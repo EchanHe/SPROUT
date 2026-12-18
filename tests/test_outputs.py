@@ -215,3 +215,19 @@ def test_a_batch_table_is_in_output_folder(here):
     run(batch_seeds.run_batch_seeds, here / "batch.yaml")
     assert pd.read_csv(here / "out" / "rows_results.csv")["img_path"].tolist() == ["img.tif"]
     assert sorted(p.name for p in here.iterdir() if p.is_file()) == ["batch.yaml", "img.tif", "rows.csv", "seed.tif"]
+
+
+@pytest.mark.parametrize("footprints, name", [("cube", "cube"), (["ball", "ball"], "ball"), (["ball"], "ball"),
+                                              (["ball", "cube"], "custom_footprints")])
+def test_seeds_of_one_footprint_are_named_after_it(tmp_path, footprints, name):
+    """Also when it is given once per erosion step, as napari does for one footprint row (it was
+    custom_footprints); only a list of different footprints is custom_footprints."""
+    steps = len(footprints) if isinstance(footprints, list) else 1
+    assert config_core.check_and_assign_footprint(footprints, steps, with_folder_name=True)[1] == name
+    img = np.zeros((8, 8, 8), np.uint8)
+    img[2:6, 2:6, 2:6] = 200
+    seeds, _ = make_seeds.make_seeds(img=img, thresholds=[100], erosion_steps=steps, segments=2, footprints=footprints,
+                                     output_folder=str(tmp_path), base_name="img", num_threads=1,
+                                     return_for_napari=True)
+    assert sorted(seeds) == [f"{name}_seed_ero_{n}_thre100_None_segs_2.tif" for n in range(steps + 1)]
+    assert sorted(p.name for p in (tmp_path / "img").iterdir() if p.is_dir()) == [name]

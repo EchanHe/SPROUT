@@ -5,7 +5,7 @@
 ### New
 - `sprout --template <step>` (add `--batch`) writes the YAML template of a step into the current folder: no clone needed.
 - Template for batch nnInteractive (`template/batch_nninteractive.yaml`).
-- napari Seeds: **Save mid results** also works for the two sweep methods (it was greyed out): the seeds after each step are written to `intermediate/strict_to_loose/after_step_NNN.tif`, as with `save_every_iter` in the YAML, and added as layers.
+- napari Seeds, the two sweep methods: **Direction** (strict to loose, or loose to strict, the YAML's `direction`; napari always ran strict to loose), and **Save mid results** works (it was greyed out): the seeds after each step are written to `intermediate/<direction>/after_step_NNN.tif`, as with `save_every_iter` in the YAML, and added as layers.
 
 ### Results that change
 - napari Sweep with a boundary (no ROI) gave wrong seeds in 1.1.0; it now gives the YAML result.
@@ -25,6 +25,8 @@
 - Every result folder has `used_config.yaml`: all parameters of the run, the defaults filled in, and the SPROUT version; it is also a config that runs it again. It replaces `config_<time>.yaml`.
 - Output files have fixed names: a run into a folder with results overwrites them (a warning says so) instead of adding files with a time in the name (`seed_log.json`; batch tables are `<output_folder>/<csv name>_results.csv`, also for SAM and nnInteractive, which wrote them next to the CSV). Adaptive seed no longer writes `output_dict_<time>.csv`: `adaptive_seed_regions.csv` and `adaptive_seed_steps.csv` hold the same.
 - Docs: cite the paper in *Nature Communications* (2026, doi:10.1038/s41467-026-80285-2), not the bioRxiv preprint; `CITATION.cff` has it as the preferred citation.
+- Seeds: with one footprint for every erosion step given as a list (`["ball", "ball"]`, and what napari sends for one footprint row), the folder and the napari layers are named after it (`ball`), not `custom_footprints`. A list of different footprints is still `custom_footprints`.
+- nnInteractive not installed: the message in the Prompt (AI) tab and of `sprout --prompt --nninteractive` starts with the Python environment that is running, and gives `pip install "sprout-seg[ai]"`.
 - Docs: memory and speed by scan size ([docs/performance.md](docs/performance.md), and Computer requirements in the README).
 - Docs: the output files of seeds and growth; the four footprints that seeds use when `footprints` is not set.
 - Adaptive seed: `adaptive_seed_regions.csv` has the columns of the sweep's `sweep_regions.csv`, so it also says when each seed ended: `last_step`, `ended` (`disappeared` or `reached the end`), `at_step`. `threshold` / `erosion` is now `first_threshold` / `first_erosion`; a setting that is the same at every step (as `upper`) has no column.
