@@ -352,9 +352,10 @@ def run_and_stop(tab, start, run_btn, status, label, after_steps=1, shot_name=No
     job = tab.run_control.job
     t0 = time.perf_counter()
     tab.stop_btn.click()
-    pump(1)
-    ok(not tab.stop_btn.isEnabled() and not run_btn.isEnabled(),
+    # checked before the event loop runs again: a quick job has ended by then, and its run button is back
+    ok(not tab.stop_btn.isEnabled() and not run_btn.isEnabled() and status.text() == "Stopping…",
        f"{label}: Stop -> {status.text()!r}; both buttons off until it has stopped")
+    pump(1)
     wait(lambda: run_btn.isEnabled(), what=f"{label} stop")
     lat = time.perf_counter() - t0
     wait(lambda: not job.isRunning(), timeout=30, what=f"{label} thread end")
