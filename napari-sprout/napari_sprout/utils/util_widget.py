@@ -493,16 +493,19 @@ class MainSeedParamWidget(_ParamGroup):
         grid.addWidget(self.erosion_spin, 1, 3)
         grid.addWidget(self.param_labels[3], 2, 0)
         grid.addWidget(self.segments_spin, 2, 1)
-        # the direction of a sweep's combine (the YAML's `direction`); the Seeds tab greys it for the other methods
+        # the direction of a sweep's combine (the YAML's `direction`); the Seeds tab shows it for the sweep methods
         self.direction_combo = QComboBox()
         self.direction_combo.addItem("Strict to loose", "strict_to_loose")
         self.direction_combo.addItem("Loose to strict", "loose_to_strict")
+        self.direction_combo.addItem("Both", "both")
         self.direction_combo.setToolTip("Sweep: combine from the strictest step (seeds start small and grow)\n"
-                                        "or from the loosest (seeds start large and split).")
-        self.direction_combo.setEnabled(False)
+                                        "or from the loosest (seeds start large and split).\n"
+                                        "Both: one sweep, the seeds of each direction.")
+        self.direction_label = QLabel("Direction")
         # on its own row, as Method: next to Segments the panel needed a horizontal scrollbar at 500 px
-        grid.addWidget(QLabel("Direction"), 3, 0)
+        grid.addWidget(self.direction_label, 3, 0)
         grid.addWidget(self.direction_combo, 3, 1, 1, 3)
+        self.show_direction(False)
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(4, 1)
         layout.addLayout(grid)
@@ -585,6 +588,11 @@ class MainSeedParamWidget(_ParamGroup):
             index = self.direction_combo.findData(params["direction"])
             if index >= 0:
                 self.direction_combo.setCurrentIndex(index)
+
+    def show_direction(self, on):
+        """Direction is a row of the sweep methods only."""
+        self.direction_label.setVisible(on)
+        self.direction_combo.setVisible(on)
 
     def _get_footprints(self):
         """Get footprints from the footprint table."""

@@ -115,7 +115,7 @@ def save_mid_results_adds_the_seeds_after_each_step(viewer):
 def direction_loose_to_strict(viewer):
     tab = sweep_tab(viewer, two_slabs(), [180, 100])
     combo = tab.main_param_widget.direction_combo
-    on, items = combo.isEnabled(), [combo.itemText(i) for i in range(combo.count())]
+    on, items = not combo.isHidden(), [combo.itemText(i) for i in range(combo.count())]
     combo.setCurrentText("Loose to strict")
     tab.save_every_iter_checkbox.setChecked(True)
     run(tab)
@@ -126,11 +126,33 @@ def direction_loose_to_strict(viewer):
     used = yaml.safe_load((folder / "used_config.yaml").read_text()) if FINAL.is_file() else {}
     seeds = viewer.layers[LAYER].data if LAYER in viewer.layers else None
     # loosest first: both slabs are seeds; the lower one is gone at 180 and keeps its last shape
-    result(on and items == ["Strict to loose", "Loose to strict"] and made == "loose_to_strict"
+    result(on and items == ["Strict to loose", "Loose to strict", "Both"] and made == "loose_to_strict"
            and mid == ["loose_to_strict"] and used.get("direction") == "loose_to_strict"
            and names == ["I", "I_after_step_001", "I_after_step_000", LAYER] and one_id_per_slab(seeds),
            f"on {on}, {items}, made {made}, mid {mid}, used {used.get('direction')}, layers {names}, "
            f"{tab.results_label.text()!r}")
+
+
+def direction_both(viewer):
+    """One run, the seeds of each direction; the strict-to-loose seeds are the last layer and the Grow tab's."""
+    tab = sweep_tab(viewer, two_slabs(), [180, 100])
+    tab.main_param_widget.direction_combo.setCurrentText("Both")
+    tab.save_every_iter_checkbox.setChecked(True)
+    run(tab)
+    names = [l.name for l in viewer.layers]
+    folder = TMP / "I"
+    finals = sorted(p.name for p in folder.glob("FINAL_sweep_seed*.tif"))
+    mid = sorted(p.name for p in (folder / "intermediate").iterdir()) if (folder / "intermediate").is_dir() else []
+    used = yaml.safe_load((folder / "used_config.yaml").read_text()) if (folder / "used_config.yaml").is_file() else {}
+    expected = ["I", "I_after_step_001_loose_to_strict", "I_after_step_000_loose_to_strict",
+                "I_FINAL_sweep_seed_loose_to_strict", "I_after_step_000_strict_to_loose",
+                "I_after_step_001_strict_to_loose", "I_FINAL_sweep_seed_strict_to_loose"]
+    result(names == expected and tab.seeds_layer.name == expected[-1]
+           and finals == ["FINAL_sweep_seed_loose_to_strict.tif", "FINAL_sweep_seed_strict_to_loose.tif"]
+           and mid == ["loose_to_strict", "strict_to_loose"] and used.get("direction") == "both"
+           and all(one_id_per_slab(viewer.layers[name].data) for name in (expected[3], expected[6]))
+           and S.level_of(tab.results_label) == "ok",
+           f"layers {names}, finals {finals}, mid {mid}, used {used.get('direction')}, {tab.results_label.text()!r}")
 
 
 def direction_goes_through_yaml(viewer):
@@ -143,11 +165,18 @@ def direction_goes_through_yaml(viewer):
     tab.import_yaml(str(TMP / "sweep.yaml"))
     C.pump(5)
     back = combo.currentData()
+    combo.setCurrentText("Both")
+    tab.export_yaml(str(TMP / "both.yaml"))
+    combo.setCurrentText("Strict to loose")
+    tab.import_yaml(str(TMP / "both.yaml"))
+    C.pump(5)
+    both = combo.currentData()
     tab.main_param_widget.seed_method_combo.setCurrentText("Original")
     tab.export_yaml(str(TMP / "original.yaml"))
     plain = yaml.safe_load((TMP / "original.yaml").read_text())
-    result(saved.get("direction") == "loose_to_strict" and back == "loose_to_strict" and "direction" not in plain,
-           f"saved {saved.get('direction')}, back {back}, Original has it: {'direction' in plain}")
+    result(saved.get("direction") == "loose_to_strict" and back == "loose_to_strict" and both == "both"
+           and "direction" not in plain,
+           f"saved {saved.get('direction')}, back {back}, both {both}, Original has it: {'direction' in plain}")
 
 
 def loose_to_strict_thresholds(viewer):
@@ -226,13 +255,14 @@ def the_erosion_sweep_needs_an_erosion_step(viewer):
 
 
 def each_method_greys_what_it_does_not_use(viewer):
+    """Direction is not greyed: its row is shown for the sweep methods only."""
     tab = sweep_tab(viewer, two_slabs(), [180, 100])
     box, params, combo = tab.advanced_params_box, tab.main_param_widget, tab.main_param_widget.seed_method_combo
 
     def on():
         return dict(no_split=box.no_split_spin.isEnabled(), min_size=box.min_size_spin.isEnabled(),
                     mid_results=tab.save_every_iter_checkbox.isEnabled(), threads=params.thread_spin.isEnabled(),
-                    threads_tip=params.thread_spin.toolTip(), direction=params.direction_combo.isEnabled())
+                    threads_tip=params.thread_spin.toolTip(), direction=not (params.direction_combo.isHidden() or params.direction_label.isHidden()))
 
     seen = {}
     for method in ("Sweep (Thresholds)", "Sweep (Erosion)", "Adaptive (Thresholds)", "Adaptive (Erosion)", "Original"):

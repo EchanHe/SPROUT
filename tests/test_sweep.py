@@ -320,9 +320,40 @@ def test_an_array_in_either_direction_gives_what_a_yaml_gives(tmp_path, directio
         assert (folder / name).read_text(encoding="utf-8") == (from_yaml / name).read_text(encoding="utf-8")
 
 
-def test_an_array_takes_one_direction(tmp_path):
+def test_an_array_in_both_directions_gives_what_a_yaml_gives(tmp_path):
+    """Both in napari: one sweep, each direction's files and layers with its name at the end; the seeds of the
+    default direction are the last layer (the Grow tab takes the last layer)."""
+    layers = from_array(tmp_path, direction="both", save_every_iter=True)
+    from_yaml = run(config(tmp_path, direction="both", save_every_iter=True))
+    folder = tmp_path / "array" / "img"
+    names = []
+    for direction, numbers in (("loose_to_strict", [2, 1, 0]), ("strict_to_loose", [0, 1, 2])):
+        for number in numbers:
+            names.append(f"img_after_step_{number:03d}_{direction}")
+            assert np.array_equal(layers[names[-1]],
+                                  tifffile.imread(from_yaml / "intermediate" / direction / f"after_step_{number:03d}.tif"))
+        names.append(f"img_FINAL_sweep_seed_{direction}")
+        assert np.array_equal(layers[names[-1]], result(from_yaml, f"_{direction}"))
+        assert np.array_equal(result(folder, f"_{direction}"), result(from_yaml, f"_{direction}"))
+        assert layers[names[-1]].dtype == np.uint16
+        for name in (f"sweep_regions_{direction}.csv", f"sweep_steps_{direction}.csv"):
+            assert (folder / name).read_text(encoding="utf-8") == (from_yaml / name).read_text(encoding="utf-8")
+        assert json.loads((folder / f"sweep_metadata_{direction}.json").read_text(encoding="utf-8"))["direction"] \
+            == direction
+    assert list(layers) == names
+    assert sorted(p.name for p in folder.iterdir()) == sorted(p.name for p in from_yaml.iterdir())
+    assert yaml.safe_load((folder / "used_config.yaml").read_text(encoding="utf-8"))["direction"] == "both"
+
+
+def test_an_array_in_both_directions_counts_two_combines(tmp_path):
+    seen = []
+    from_array(tmp_path, direction="both", progress=lambda done, total, text: seen.append((done, total)))
+    assert seen[-1] == (len(THRESHOLDS) + 2, len(THRESHOLDS) + 2)
+
+
+def test_an_array_takes_a_direction_it_knows(tmp_path):
     with pytest.raises(ValueError, match="direction must be one of"):
-        from_array(tmp_path, direction="both")
+        from_array(tmp_path, direction="up")
     assert not (tmp_path / "array").exists()
 
 

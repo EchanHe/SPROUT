@@ -33,7 +33,7 @@ Use sweep adaptive seed when you want many seeds fast. More thresholds give more
 
 In the Seeds tab, set Method to `Sweep (Thresholds)` (two or more threshold rows, in descending or ascending order; one step per row) or `Sweep (Erosion)` (one row; one step per erosion step). Segments and the footprints work as here, Threads too for `Sweep (Thresholds)`, and `Min segment size` under the advanced parameters is `min_size`.
 
-Direction is `direction` (`strict_to_loose` or `loose_to_strict`; for `both`, run it twice or use a YAML), and **Save mid results** is `save_every_iter`: the seeds after each step are also added as layers. napari adds the layer `<image>_FINAL_sweep_seed`, which the Grow tab picks up. The files below are written to the output folder. The other parameters of this page keep their defaults; set them in a YAML run.
+**Direction**, shown for the two sweep methods, is `direction` (strict to loose, loose to strict, or both), and **Save mid results** is `save_every_iter`: the seeds after each step are also added as layers. napari adds the layer `<image>_FINAL_sweep_seed`, which the Grow tab picks up. With **Both** the sweep runs once and napari adds two, `<image>_FINAL_sweep_seed_loose_to_strict` and then `<image>_FINAL_sweep_seed_strict_to_loose`; the Grow tab picks up the second. The files below are written to the output folder. The other parameters of this page keep their defaults; set them in a YAML run.
 
 ### Large images
 

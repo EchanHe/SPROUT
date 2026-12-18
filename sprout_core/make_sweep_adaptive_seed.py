@@ -293,13 +293,17 @@ def make_sweep_adaptive_seed(img, thresholds, erosion_steps, segments, output_fo
     Writes the same files as a YAML run. cancel: raises Cancelled between steps.
     progress: callable(done, total, text). memory_limit_gb, save_every_iter: as in the YAML; with
     save_every_iter the seeds after each step are returned too, before the final seeds.
-    direction: "strict_to_loose" or "loose_to_strict", with the YAML defaults of its other options.
+    direction: "strict_to_loose", "loose_to_strict" or "both", with the YAML defaults of its other options.
+    both: one sweep, the files and the layers of each direction with its name at the end, as a YAML run;
+    the strict-to-loose seeds are the last layer.
     """
     values = dict(locals())                       # the arguments, for used_config.yaml
-    if direction not in SUFFIXES:
-        raise ValueError(f"direction must be one of {list(SUFFIXES)}, got {direction!r}.")
+    if direction not in (*SUFFIXES, "both"):
+        raise ValueError(f"direction must be one of {[*SUFFIXES, 'both']}, got {direction!r}.")
+    # both: the default direction last, so its seeds are the last layer (the one the Grow tab takes)
+    names = ["loose_to_strict", "strict_to_loose"] if direction == "both" else [direction]
     n_steps = _n_steps(thresholds, erosion_steps)
-    steps = sprout_core.StepProgress(progress, n_steps + 1)
+    steps = sprout_core.StepProgress(progress, n_steps + len(names))
     folder = os.path.abspath(os.path.join(output_folder, base_name))
     config_core.warn_earlier_results(folder)
     in_memory, threads = _memory_plan(img.size, n_steps, num_threads, memory_limit_gb, False)
@@ -311,31 +315,35 @@ def make_sweep_adaptive_seed(img, thresholds, erosion_steps, segments, output_fo
         )
         if not in_memory:
             seeds = StepFiles(paths)
-        if (sweep_direction == "s2l") != (direction == "strict_to_loose"):     # the steps in the order of the combine
-            seeds, paths = seeds[::-1], paths[::-1]
-        step_log = []
-        mid_folder, mid_numbers = os.path.join(folder, "intermediate", direction), _step_numbers(paths)
-        mid = dict(intermediate_folder=mid_folder, intermediate_prefix="after_step",
-                   intermediate_numbers=mid_numbers) if save_every_iter else {}
-        # each id of a step is one region; the other options of the direction are the YAML defaults
-        kwargs = _map_yaml_to_combine_kwargs(
-            {"min_size": min_size, "input_mode": "label", "save_every_iter": save_every_iter, "verbose": False}, direction)
-        combine = adaptive_seed_s2l_from_seeds if direction == "strict_to_loose" else adaptive_seed_l2s_from_seeds
-        result, metadata = combine(seeds, cancel=cancel, step_log=step_log, **kwargs, **mid)
+        layers = {}
+        for name in names:
+            suffix = SUFFIXES[name] if direction == "both" else ""
+            # the steps in the order of this combine
+            in_order = (sweep_direction == "s2l") == (name == "strict_to_loose")
+            name_seeds, name_paths = (seeds, paths) if in_order else (seeds[::-1], paths[::-1])
+            step_log = []
+            mid_folder, mid_numbers = os.path.join(folder, "intermediate", name), _step_numbers(name_paths)
+            mid = dict(intermediate_folder=mid_folder, intermediate_prefix="after_step",
+                       intermediate_numbers=mid_numbers) if save_every_iter else {}
+            # each id of a step is one region; the other options of the direction are the YAML defaults
+            kwargs = _map_yaml_to_combine_kwargs(
+                {"min_size": min_size, "input_mode": "label", "save_every_iter": save_every_iter, "verbose": False}, name)
+            combine = adaptive_seed_s2l_from_seeds if name == "strict_to_loose" else adaptive_seed_l2s_from_seeds
+            result, metadata = combine(name_seeds, cancel=cancel, step_log=step_log, **kwargs, **mid)
+            sprout_core.check_cancel(cancel)
+            _save_result(result, metadata, name_paths, folder, name, step_log, suffix)
+            if save_every_iter:                   # in the order of the combine; the final seeds after them
+                for number in mid_numbers:
+                    layers[f"{base_name}_after_step_{number:03d}{suffix}"] = tifffile.imread(
+                        os.path.join(mid_folder, f"after_step_{number:03d}.tif"))
+            layers[f"{base_name}_FINAL_sweep_seed{suffix}"] = sprout_core.cast_labels(result, np.uint16)
+            del result
+            steps.step("combine")
     except MemoryError as e:
         raise MemoryError(f"{e}\n{OUT_OF_MEMORY_HINT}") from e
-    sprout_core.check_cancel(cancel)
-    _save_result(result, metadata, paths, folder, direction, step_log)
     config_core.save_used_config(folder, config_core.used_config(
         {**values, "input_mode": "label", "verbose": False},
         config_core.input_val_sweep_adaptive_seed), "--sweep_adaptive")
-    steps.step("combine")
-    layers = {}
-    if save_every_iter:                           # in the order of the combine; the final seeds stay the last layer
-        for number in mid_numbers:
-            layers[f"{base_name}_after_step_{number:03d}"] = tifffile.imread(
-                os.path.join(mid_folder, f"after_step_{number:03d}.tif"))
-    layers[f"{base_name}_FINAL_sweep_seed"] = sprout_core.cast_labels(result, np.uint16)
     return layers
 
 

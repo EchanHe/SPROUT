@@ -497,9 +497,9 @@ class SeedGenerationWidget(QWidget):
         self._on_method_changed(self.main_param_widget.seed_method_combo.currentText())
 
     def _on_method_changed(self, method):
-        """Grey what the method does not use."""
+        """Grey what the method does not use; Direction is shown for the sweep methods only."""
         self.advanced_params_box.set_method(method)
-        self.main_param_widget.direction_combo.setEnabled(method in SWEEP_METHODS)
+        self.main_param_widget.show_direction(method in SWEEP_METHODS)
         self.save_every_iter_checkbox.setEnabled(method != "Original")          # Original has no steps
         # an erosion sweep is sequential; the adaptive seed runs on one thread since 1.1.0 (faster than on many before)
         adaptive = method.startswith("Adaptive")
