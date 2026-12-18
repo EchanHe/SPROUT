@@ -362,7 +362,7 @@ if not args.core_only:
         ref_store.set(r)
     ref_comp = ref_store.compose(img.shape, rule="min_id")
     dd = {c: round(dice(out == c, ref_comp == c), 5) for c in CLASSES}
-    ok(np.array_equal(out, ref_comp), f"tab Run checked (points csv) == engine run_classes + compose('min_id') in the "
+    ok(np.array_equal(out, ref_comp), f"tab Run checked classes (points csv) == engine run_classes + compose('min_id') in the "
                                       f"same process: {'EXACT' if np.array_equal(out, ref_comp) else 'not exact'}, "
                                       f"Dice {dd} [{t_tab:.0f} s]")
     viewer.close()

@@ -494,11 +494,13 @@ class SeedGenerationWidget(QWidget):
         # Tab reaches Import / Export YAML where they are shown: before the parameters
         put_in_tab_order(self.main_param_widget.seed_method_combo, self.import_btn, self.export_btn)
         self.main_param_widget.seed_method_combo.currentTextChanged.connect(self._on_method_changed)
+        self._on_method_changed(self.main_param_widget.seed_method_combo.currentText())
 
     def _on_method_changed(self, method):
         """Grey what the method does not use."""
         self.advanced_params_box.set_method(method)
         self.main_param_widget.direction_combo.setEnabled(method in SWEEP_METHODS)
+        self.save_every_iter_checkbox.setEnabled(method != "Original")          # Original has no steps
         # an erosion sweep is sequential; the adaptive seed runs on one thread since 1.1.0 (faster than on many before)
         adaptive = method.startswith("Adaptive")
         self.main_param_widget.thread_spin.setEnabled(method != SWEEP_EROSION and not adaptive)

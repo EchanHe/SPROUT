@@ -66,6 +66,12 @@ class PromptEngine:
 
     name = "abstract"
     capabilities = frozenset()
+    weights_hint = ""           # how to get the weights, for the UI
+
+    @staticmethod
+    def downloaded_weights():
+        """A weights folder this computer already has, or "" (a UI uses it while its own field is empty)."""
+        return ""
 
     def __init__(self):
         self.active = None

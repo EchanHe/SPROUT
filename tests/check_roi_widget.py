@@ -197,7 +197,7 @@ ok(not hasattr(main, "roi_manager") and not hasattr(bw, "roi_use") and not hasat
 sels = {"Seeds": sw.roi_select, "Grow": gw.roi_select, "Prompt": pt.roi_select}
 ok(all(combo_texts(s.combo) == ["None"] and s.combo.currentIndex() == 0 and s.state() == "none"
        for s in sels.values()), "every tab: ROI combo with only 'None', selected")
-ok(sw.generate_btn.text() == "Generate Seeds" and gw.grow_btn.text() == "Start Growth" and pt.run_btn.text() == "Run checked",
+ok(sw.generate_btn.text() == "Generate Seeds" and gw.grow_btn.text() == "Start Growth" and pt.run_btn.text() == "Run checked classes",
    "run buttons: plain texts")
 
 # ROI sub-tab layout: four titled blocks

@@ -27,6 +27,9 @@
 - Docs: cite the paper in *Nature Communications* (2026, doi:10.1038/s41467-026-80285-2), not the bioRxiv preprint; `CITATION.cff` has it as the preferred citation.
 - Seeds: with one footprint for every erosion step given as a list (`["ball", "ball"]`, and what napari sends for one footprint row), the folder and the napari layers are named after it (`ball`), not `custom_footprints`. A list of different footprints is still `custom_footprints`.
 - nnInteractive not installed: the message in the Prompt (AI) tab and of `sprout --prompt --nninteractive` starts with the Python environment that is running, and gives `pip install "sprout-seg[ai]"`.
+- nnInteractive weights: the docs give the download command (`nninteractive-download-model`, [Model weights](docs/config_nninteractive.md#model-weights)); in the Prompt (AI) tab, **Load** with an empty **Weights** uses the newest model that command saved, or says how to get one.
+- napari Prompt (AI): the run button is **Run checked classes** (was Run checked).
+- napari Seeds: **Save mid results** is greyed out for Original, which has no steps.
 - Docs: memory and speed by scan size ([docs/performance.md](docs/performance.md), and Computer requirements in the README).
 - Docs: the output files of seeds and growth; the four footprints that seeds use when `footprints` is not set.
 - Adaptive seed: `adaptive_seed_regions.csv` has the columns of the sweep's `sweep_regions.csv`, so it also says when each seed ended: `last_step`, `ended` (`disappeared` or `reached the end`), `at_step`. `threshold` / `erosion` is now `first_threshold` / `first_erosion`; a setting that is the same at every step (as `upper`) has no column.

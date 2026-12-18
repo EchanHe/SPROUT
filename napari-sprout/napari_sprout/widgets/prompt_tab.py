@@ -12,7 +12,7 @@ SAM can be added). The tab follows SPROUT's nnInteractive pipeline
     4. Prompts   prompt type as in the YAML: "Seeds as scribbles" (prompt_type: scribble,
                  default) or "Points sampled from seeds" (prompt_type: point); optional
                  initial mask (init_seg_path); manual points; Import / Export YAML
-    5. Run       Run checked / Stop -> one full-size Labels layer "{seeds}_nni"
+    5. Run       Run checked classes / Stop -> one full-size Labels layer "{seeds}_nni"
                  ("{seeds}_nni_ROI_1" with an ROI); optionally one layer per class and
                  the pipeline's files in a folder
 
@@ -314,8 +314,9 @@ class PromptTab(QWidget):
         f3.addRow(self.supports_label)
         self.model_edit = QLineEdit(str(QSettings(*SETTINGS).value("prompt/model_dir", "") or ""))
         self.model_edit.setPlaceholderText("folder of the model weights")
-        self.model_edit.setToolTip("Folder of the weights, e.g. nnInteractive_v1.0 "
-                                   "(remembered for the next session; model_path in the YAML).")
+        self.model_edit.setToolTip("Folder of the weights (remembered for the next session; model_path in the YAML). "
+                                   "nnInteractive: `nninteractive-download-model` in a terminal downloads them; "
+                                   "Load then finds the folder.")
         self.browse_btn = QPushButton("Browse")
         self.browse_btn.setToolTip("Choose the weights folder")
         row = QHBoxLayout()
@@ -496,11 +497,11 @@ class PromptTab(QWidget):
         g5 = QGroupBox("5. Run")
         f5 = QFormLayout(g5)
         row = QHBoxLayout()
-        self.run_btn = QPushButton("Run checked")
+        self.run_btn = QPushButton("Run checked classes")
         self.run_btn.setStyleSheet(RUN_BUTTON)
         self.run_btn.setToolTip("Runs the model class by class on the checked classes; each result is pasted "
                                 "into the output layer as soon as it is done.")
-        self.roi_select.set_run_button(self.run_btn, "Run checked")
+        self.roi_select.set_run_button(self.run_btn, "Run checked classes")
         self.stop_btn = QPushButton("Stop")
         self.stop_btn.setStyleSheet(STOP_BUTTON)
         self.stop_btn.setToolTip("Stop the run (the classes already done are kept), or stop generating points")
@@ -1345,9 +1346,14 @@ class PromptTab(QWidget):
             self.model_status.set(self._status[1], "error")
             return
         folder = self.model_edit.text().strip()
-        if not folder:
-            self.model_status.set("Choose the weights folder first", "error")
-            return
+        if not folder:                                  # the engine's own download, if there is one
+            folder = self.engine.downloaded_weights()
+            if not folder:
+                hint = self.engine.weights_hint
+                self.model_status.set(f"No weights folder: {hint}" if hint else "Choose the weights folder first",
+                                      "error")
+                return
+            self.model_edit.setText(folder)
         device = self.device_combo.currentData()
         self._job["load"] += 1
         job = self._job["load"]

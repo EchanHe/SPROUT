@@ -64,7 +64,7 @@ pip3 install torch torchvision --index-url https://download.pytorch.org/whl/cu12
 ```
 
 #### Install nnInteractive
-Either install via pip:
+Either install via pip (`pip install "sprout-seg[ai]"` does the same):
 `pip install nninteractive`
 
 Or clone and install this repository:
@@ -73,3 +73,9 @@ git clone https://github.com/MIC-DKFZ/nnInteractive
 cd nnInteractive
 pip install -e .
 ```
+
+#### Download the model weights
+```bash
+nninteractive-download-model
+```
+It prints the folder of the model (`~/.nninteractive/models/nnInteractive_v2.0`): the `model_path` of a config, and **Weights** in napari. Details and the licence of the weights: [Model weights](./config_nninteractive.md#model-weights).

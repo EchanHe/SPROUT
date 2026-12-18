@@ -284,7 +284,7 @@ print("\n== Stop / Run buttons")
 ok(bw.stop_btn.styleSheet() == S.STOP_BUTTON and pt.stop_btn.styleSheet() == S.STOP_BUTTON,
    "Boundary and Prompt Stop: STOP_BUTTON")
 ok(pt.run_btn.styleSheet() == S.RUN_BUTTON and bw.compute_btn.styleSheet() == S.RUN_BUTTON,
-   "Prompt Run checked and Boundary Compute: RUN_BUTTON")
+   "Prompt Run checked classes and Boundary Compute: RUN_BUTTON")
 
 
 def centre_colour(b):

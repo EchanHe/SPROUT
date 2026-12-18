@@ -15,7 +15,7 @@ pip install "napari-sprout[all]"     # with napari and Qt
 pip install napari-sprout            # napari already installed
 ```
 
-For the Prompt (AI) tab also run `pip install "sprout-seg[ai]"` (with an NVIDIA GPU, install PyTorch for your CUDA version first).
+For the Prompt (AI) tab also run `pip install "sprout-seg[ai]"` (with an NVIDIA GPU, install PyTorch for your CUDA version first), then `nninteractive-download-model` for the model weights (about 400 MB; CC BY-NC-SA 4.0, non-commercial).
 
 ## Use
 

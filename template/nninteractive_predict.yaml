@@ -1,4 +1,4 @@
-# Path to the trained nnInteractive model folder
+# Folder of the nnInteractive weights (download: nninteractive-download-model; see docs/config_nninteractive.md)
 model_path: "./models/nninteractive_model"
 
 # Path to the input image

@@ -20,10 +20,12 @@ nnInteractive's refinement fallback draws from the global np.random stream.
 """
 import gc
 import inspect
+import os
 import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import numpy as np
 
@@ -172,6 +174,17 @@ class NniEngine(PromptEngine):
 
     name = "nnInteractive"
     capabilities = frozenset({"points", "scribble", "init_mask"})
+    weights_hint = "run `nninteractive-download-model` in a terminal, then Load again"
+
+    @staticmethod
+    def downloaded_weights():
+        """The newest model that `nninteractive-download-model` saved on this computer, or "".
+
+        The folder of nnInteractive.model_management (not imported: this also runs without nnInteractive).
+        """
+        root = Path(os.environ.get("NNINTERACTIVE_MODEL_DIR") or "~/.nninteractive").expanduser() / "models"
+        found = sorted(p for p in root.glob("nnInteractive_*") if (p / "plans.json").is_file())
+        return str(found[-1]) if found else ""
 
     def __init__(self, session_factory=make_session, buffer_factory=None):
         super().__init__()

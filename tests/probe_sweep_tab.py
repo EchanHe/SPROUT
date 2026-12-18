@@ -243,7 +243,8 @@ def each_method_greys_what_it_does_not_use(viewer):
     adaptive = dict(every, threads=False, threads_tip="Not used since 1.1.0")      # one thread since 1.1.0
     expected = {"Sweep (Thresholds)": dict(every, no_split=False, direction=True),
                 "Sweep (Erosion)": dict(every, no_split=False, threads=False, direction=True),
-                "Adaptive (Thresholds)": adaptive, "Adaptive (Erosion)": adaptive, "Original": every}
+                "Adaptive (Thresholds)": adaptive, "Adaptive (Erosion)": adaptive,
+                "Original": dict(every, mid_results=False)}
     items = [combo.itemText(i) for i in range(combo.count())]
     result(seen == expected and items == ["Original", "Adaptive (Erosion)", "Adaptive (Thresholds)", "Sweep (Erosion)",
                                           "Sweep (Thresholds)"], f"{items}: {seen}")

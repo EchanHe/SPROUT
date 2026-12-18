@@ -8,11 +8,25 @@ A template of the configuration file can be found at: [`../template/nninteractiv
 
 SPROUT turns the seeds into prompts for [nnInteractive](https://github.com/MIC-DKFZ/nnInteractive), one class at a time: points sampled from each seed region, or the seed regions themselves as scribbles. nnInteractive then segments each class in 3D. Map the seeds to classes first (napari: Label Mapping): each id of `seg_path` is one class.
 
-Install: `pip install "sprout-seg[ai]"`; with an NVIDIA GPU, install PyTorch for your CUDA version first ([pytorch.org](https://pytorch.org/get-started/locally/)). The model weights (e.g. the folder `nnInteractive_v1.0`) are downloaded as described in the [nnInteractive README](https://github.com/MIC-DKFZ/nnInteractive). See also [External Models](./external_model_installation.md#nninteractive).
+Install: `pip install "sprout-seg[ai]"`; with an NVIDIA GPU, install PyTorch for your CUDA version first ([pytorch.org](https://pytorch.org/get-started/locally/)). See also [External Models](./external_model_installation.md#nninteractive).
+
+### Model weights
+
+SPROUT does not include the weights. Download them once (about 400 MB), in the environment where nnInteractive is installed:
+
+```bash
+nninteractive-download-model
+```
+
+The last line it prints is the folder of the model: `~/.nninteractive/models/nnInteractive_v2.0` (Windows: `C:\Users\<you>\.nninteractive\models\nnInteractive_v2.0`). This folder is `model_path`.
+
+- `nninteractive-available-models` lists the models; another one is downloaded by its name, e.g. `nninteractive-download-model nnInteractive_v1.0`.
+- If the command is not found, update nnInteractive (`pip install -U nninteractive`), or download the model folder from [Hugging Face](https://huggingface.co/MIC-DKFZ/nnInteractive).
+- The weights have their own licence, CC BY-NC-SA 4.0 (non-commercial use only); the nnInteractive code is Apache-2.0.
 
 ### In napari
 
-The Prompt (AI) tab runs the same prediction, with the same parameters. The weights folder there is `model_path`.
+The Prompt (AI) tab runs the same prediction, with the same parameters. **Weights** is `model_path`; with an empty **Weights**, **Load** uses the newest model that `nninteractive-download-model` saved.
 
 ## Required Parameters
 

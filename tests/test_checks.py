@@ -73,7 +73,7 @@ CHECKS = [
     Check("check_polish_docks.py", "napari", 33, needs=NAPARI),
     Check("check_polish_panel.py", "napari", 37, needs=NAPARI),
     Check("check_prompt_core.py", "napari", 44, needs=NAPARI),
-    Check("check_prompt_tab.py", "napari", 111, needs=NAPARI),
+    Check("check_prompt_tab.py", "napari", 113, needs=NAPARI),
     Check("check_result_layer_dtype.py", "napari", 6, needs=NAPARI),
     Check("check_roi_core.py", "napari", 105, quick=("--quick",), needs=NAPARI),
     Check("check_roi_layers.py", "napari", 39, needs=NAPARI),
@@ -109,7 +109,8 @@ def environment(tmp):
     env = dict(os.environ)
     env.update(QT_QPA_PLATFORM=QT_PLATFORM, MPLBACKEND="Agg", PYTHONUTF8="1", PYTHONIOENCODING="utf-8",
                CUDA_VISIBLE_DEVICES="", TMP=str(tmp), TEMP=str(tmp), TMPDIR=str(tmp),
-               NAPARI_CONFIG=str(tmp / "napari.yaml"), XDG_CONFIG_HOME=str(tmp / "config"))
+               NAPARI_CONFIG=str(tmp / "napari.yaml"), XDG_CONFIG_HOME=str(tmp / "config"),
+               NNINTERACTIVE_MODEL_DIR=str(tmp / "nninteractive"))      # no weights of this computer
     if os.environ.get("CI"):
         env["SPROUT_NO_TIMING"] = "1"
     return env

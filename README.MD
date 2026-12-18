@@ -80,7 +80,7 @@ Other ways:
 |---|---|
 | Only the command line (e.g. on a cluster, no napari) | `pip install sprout-seg` |
 | The plugin, napari already installed | `pip install napari-sprout` |
-| nnInteractive (Prompt (AI) tab, `sprout --prompt --nninteractive`) | `pip install "sprout-seg[ai]"`. With an NVIDIA GPU, first install PyTorch for your CUDA version ([pytorch.org](https://pytorch.org/get-started/locally/)). |
+| nnInteractive (Prompt (AI) tab, `sprout --prompt --nninteractive`) | `pip install "sprout-seg[ai]"`. With an NVIDIA GPU, first install PyTorch for your CUDA version ([pytorch.org](https://pytorch.org/get-started/locally/)). Then download the [model weights](docs/config_nninteractive.md#model-weights): `nninteractive-download-model`. |
 | Meshes (`make_mesh`) | `pip install "sprout-seg[mesh]"` |
 | SAM | see [External Models](docs/external_model_installation.md#sam-segment-anything-model) |
 | To change the code | `git clone https://github.com/EchanHe/SPROUT.git`, `cd SPROUT`, `pip install -e . -e ./napari-sprout` |

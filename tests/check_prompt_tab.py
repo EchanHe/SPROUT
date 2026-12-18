@@ -528,6 +528,23 @@ ok(len(sstore) == 1 and st_tab.run_status.text().startswith("Stopped after 1 of 
    f"Stop after the first class: 1 result kept, 3 stopped ({st_tab.run_status.text()})")
 ok(st_tab.run_btn.isEnabled() and not st_tab.stop_btn.isEnabled(), "buttons back to idle after Stop")
 
+# Load with an empty Weights: the hint, or the model that nnInteractive's own tool downloaded
+os.environ["NNINTERACTIVE_MODEL_DIR"] = str(TMP / "nni")
+st_tab.engine.release()
+st_tab.model_edit.setText("")
+st_tab.load_model()
+ok(st_tab.model_status.text() == "No weights folder: run `nninteractive-download-model` in a terminal, then Load again"
+   and S.level_of(st_tab.model_status) == "error" and idle(st_tab) and not st_tab.engine.loaded,
+   f"Load, no Weights and nothing downloaded: {st_tab.model_status.text()!r}")
+for name in ("nnInteractive_v1.0", "nnInteractive_v2.0", "nnInteractive_v3.0_unfinished"):
+    (TMP / "nni" / "models" / name).mkdir(parents=True)
+for name in ("nnInteractive_v1.0", "nnInteractive_v2.0"):
+    (TMP / "nni" / "models" / name / "plans.json").write_text("{}")
+st_tab.load_model()
+wait(lambda: idle(st_tab) and st_tab.engine.loaded, what="load downloaded")
+ok(st_tab.model_edit.text() == str(TMP / "nni" / "models" / "nnInteractive_v2.0") and st_tab.engine.loaded,
+   f"Load, no Weights: the newest downloaded model is filled in and loaded ({st_tab.model_edit.text()!r})")
+
 # ---------------------------------------------------------------- 3. capability gating
 print("== 3. capabilities")
 
@@ -650,14 +667,14 @@ ok(ft.roi_select.state() == "none" and [ft.roi_select.combo.itemText(i) for i in
 lroi = RL.add_roi_layer(viewer, il, lo, hi)
 pump()
 roi = hub.roi_of(lroi)
-ok(ft.output_edit.text() == "dog_seed_nni" and ft.run_btn.text() == "Run checked"
+ok(ft.output_edit.text() == "dog_seed_nni" and ft.run_btn.text() == "Run checked classes"
    and ft.gen_btn.text() == "Generate points" and ft.roi_select.state() == "none",
    "a new ROI layer changes nothing in the tab (None stays picked)")
 ft.roi_select.select(lroi)
 pump()
 ok(ft.output_name(roi) == "dog_seed_nni_ROI_1" and ft.output_edit.text() == "dog_seed_nni_ROI_1"
    and ft.roi_select.error.isHidden(), "ROI_1 picked: output name 'dog_seed_nni_ROI_1'")
-ok(ft.run_btn.text() == "Run checked in ROI_1" and ft.gen_btn.text() == "Generate points",
+ok(ft.run_btn.text() == "Run checked classes in ROI_1" and ft.gen_btn.text() == "Generate points",
    f"Run names the ROI, Generate does not: {ft.gen_btn.text()!r} / {ft.run_btn.text()!r}")
 st_r = PP.class_stats(roi.crop(seeds), allowed=roi.mask_crop())
 exp_stats = dict(zip(st_r.class_id.tolist(), st_r.voxels.tolist()))
@@ -701,7 +718,7 @@ ok(ft.roi_select.error.text() == mism and not ft.roi_select.error.isHidden(),
    f"ROI / image shape mismatch shown in red: {ft.roi_select.error.text()!r}")
 ft.roi_select.select(None)
 pump()
-ok(ft.output_edit.text() == "dog_seed_nni" and ft.run_btn.text() == "Run checked"
+ok(ft.output_edit.text() == "dog_seed_nni" and ft.run_btn.text() == "Run checked classes"
    and ft.gen_btn.text() == "Generate points", "None again: plain texts, 'dog_seed_nni'")
 
 # ---------------------------------------------------------------- 6. teardown
