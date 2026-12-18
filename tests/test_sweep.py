@@ -283,6 +283,30 @@ def test_an_array_gives_what_a_yaml_gives(tmp_path):
     assert (tmp_path / "array" / "img" / "sweep_regions.csv").is_file()
 
 
+@pytest.mark.parametrize("thresholds, numbers", [([200, 150, 100], [0, 1, 2]), ([100, 150, 200], [2, 1, 0])])
+def test_an_array_with_save_every_iter_also_gives_the_seeds_after_each_step(tmp_path, thresholds, numbers):
+    """Save mid results in napari: the files of a YAML run, and as layers in the order of the combine, the final
+    seeds last (the Grow tab takes the last layer)."""
+    layers = from_array(tmp_path, thresholds=thresholds, save_every_iter=True)
+    steps = [f"after_step_{number:03d}" for number in numbers]
+    assert list(layers) == [f"img_{step}" for step in steps] + ["img_FINAL_sweep_seed"]
+    from_yaml = run(config(tmp_path, thresholds=thresholds, save_every_iter=True)) / "intermediate" / "strict_to_loose"
+    for step in steps:
+        written = tmp_path / "array" / "img" / "intermediate" / "strict_to_loose" / f"{step}.tif"
+        assert np.array_equal(layers[f"img_{step}"], tifffile.imread(written))
+        assert np.array_equal(layers[f"img_{step}"], tifffile.imread(from_yaml / f"{step}.tif"))
+    assert np.array_equal(layers[f"img_{steps[-1]}"] > 0, layers["img_FINAL_sweep_seed"] > 0)
+    used = yaml.safe_load((tmp_path / "array" / "img" / "used_config.yaml").read_text(encoding="utf-8"))
+    assert used["save_every_iter"] is True
+
+
+def test_an_array_without_save_every_iter_gives_only_the_final_seeds(tmp_path):
+    assert list(from_array(tmp_path)) == ["img_FINAL_sweep_seed"]
+    assert not (tmp_path / "array" / "img" / "intermediate").exists()
+    used = yaml.safe_load((tmp_path / "array" / "img" / "used_config.yaml").read_text(encoding="utf-8"))
+    assert used["save_every_iter"] is False
+
+
 @pytest.mark.parametrize("direction", ["strict_to_loose", "loose_to_strict", "both"])
 def test_the_seeds_are_written_in_uint16_as_napari_has_them(tmp_path, direction):
     """Not the combine's uint32: a scan of 3,900 million voxels took 16 GB to read back, not 8."""

@@ -5,6 +5,7 @@
 ### New
 - `sprout --template <step>` (add `--batch`) writes the YAML template of a step into the current folder: no clone needed.
 - Template for batch nnInteractive (`template/batch_nninteractive.yaml`).
+- napari Seeds: **Save mid results** also works for the two sweep methods (it was greyed out): the seeds after each step are written to `intermediate/strict_to_loose/after_step_NNN.tif`, as with `save_every_iter` in the YAML, and added as layers.
 
 ### Results that change
 - napari Sweep with a boundary (no ROI) gave wrong seeds in 1.1.0; it now gives the YAML result.

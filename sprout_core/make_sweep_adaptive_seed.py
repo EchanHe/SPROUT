@@ -286,11 +286,12 @@ def _run_sweep(img, folder, thresholds, upper_thresholds, erosion_steps, segment
 
 def make_sweep_adaptive_seed(img, thresholds, erosion_steps, segments, output_folder, base_name="sweep",
                              upper_thresholds=None, boundary=None, footprints=None, num_threads=1, min_size=1,
-                             cancel=None, progress=None, memory_limit_gb=None):
+                             cancel=None, progress=None, memory_limit_gb=None, save_every_iter=False):
     """Sweep and strict-to-loose combine of an array, for napari. Returns {layer name: seeds}.
 
     Writes the same files as a YAML run. cancel: raises Cancelled between steps.
-    progress: callable(done, total, text). memory_limit_gb: as in the YAML.
+    progress: callable(done, total, text). memory_limit_gb, save_every_iter: as in the YAML; with
+    save_every_iter the seeds after each step are returned too, before the final seeds.
     """
     values = dict(locals())                       # the arguments, for used_config.yaml
     n_steps = _n_steps(thresholds, erosion_steps)
@@ -309,18 +310,27 @@ def make_sweep_adaptive_seed(img, thresholds, erosion_steps, segments, output_fo
         if sweep_direction == "l2s":
             seeds, paths = seeds[::-1], paths[::-1]
         step_log = []
+        mid_folder, mid_numbers = os.path.join(folder, "intermediate", "strict_to_loose"), _step_numbers(paths)
+        mid = dict(save_intermediate=True, intermediate_folder=mid_folder, intermediate_prefix="after_step",
+                   intermediate_numbers=mid_numbers) if save_every_iter else {}
         result, metadata = adaptive_seed_s2l_from_seeds(seeds, min_area=min_size, input_mode="label",
-                                                        verbose=False, cancel=cancel, step_log=step_log)
+                                                        verbose=False, cancel=cancel, step_log=step_log, **mid)
     except MemoryError as e:
         raise MemoryError(f"{e}\n{OUT_OF_MEMORY_HINT}") from e
     sprout_core.check_cancel(cancel)
     _save_result(result, metadata, paths, folder, "strict_to_loose", step_log)
     # this route always combines strict to loose, each id of a step one region
     config_core.save_used_config(folder, config_core.used_config(
-        {**values, "direction": "strict_to_loose", "input_mode": "label", "save_every_iter": False, "verbose": False},
+        {**values, "direction": "strict_to_loose", "input_mode": "label", "verbose": False},
         config_core.input_val_sweep_adaptive_seed), "--sweep_adaptive")
     steps.step("combine")
-    return {f"{base_name}_FINAL_sweep_seed": sprout_core.cast_labels(result, np.uint16)}
+    layers = {}
+    if save_every_iter:                           # in the order of the combine; the final seeds stay the last layer
+        for number in mid_numbers:
+            layers[f"{base_name}_after_step_{number:03d}"] = tifffile.imread(
+                os.path.join(mid_folder, f"after_step_{number:03d}.tif"))
+    layers[f"{base_name}_FINAL_sweep_seed"] = sprout_core.cast_labels(result, np.uint16)
+    return layers
 
 
 def run_sweep_adaptive_seed_from_dict(config):

@@ -177,6 +177,7 @@ class SeedWorker:
                     footprints=self.footprints,
                     base_name=self.base_name,
                     min_size=self.min_size,
+                    save_every_iter=self.save_every_iter,
                     cancel=cancel, progress=progress
                 )
             jobs.check_cancel(cancel)         # Stop after the last step: no layers either
@@ -425,7 +426,7 @@ class SeedGenerationWidget(QWidget):
         output_layout = QVBoxLayout()
         output_dir_layout, self.output_folder_line = create_output_folder_row(label="Folder")
         self.save_every_iter_checkbox = QCheckBox("Save mid results")
-        self.save_every_iter_checkbox.setToolTip("Adaptive methods: also save the seed of every iteration "
+        self.save_every_iter_checkbox.setToolTip("Adaptive and sweep methods: also save the seeds after every step "
                                                  "(written to the folder and added as layers)")
         self.save_every_iter_checkbox.setChecked(False)
         output_layout.addLayout(output_dir_layout)
@@ -495,7 +496,6 @@ class SeedGenerationWidget(QWidget):
     def _on_method_changed(self, method):
         """Grey what the method does not use."""
         self.advanced_params_box.set_method(method)
-        self.save_every_iter_checkbox.setEnabled(method not in SWEEP_METHODS)
         # an erosion sweep is sequential; the adaptive seed runs on one thread since 1.1.0 (faster than on many before)
         adaptive = method.startswith("Adaptive")
         self.main_param_widget.thread_spin.setEnabled(method != SWEEP_EROSION and not adaptive)

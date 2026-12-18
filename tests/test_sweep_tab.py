@@ -14,6 +14,7 @@ TESTS = Path(__file__).resolve().parent
 
 PROBES = [
     "strict_to_loose_thresholds",
+    "save_mid_results_adds_the_seeds_after_each_step",
     "loose_to_strict_thresholds",
     "erosion_sweep",
     "stop_leaves_no_final",

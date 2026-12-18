@@ -96,6 +96,20 @@ def strict_to_loose_thresholds(viewer):
            f"ids {np.unique(layer.data)}, layers {[l.name for l in viewer.layers]}, {tab.results_label.text()!r}")
 
 
+def save_mid_results_adds_the_seeds_after_each_step(viewer):
+    tab = sweep_tab(viewer, two_slabs(), [180, 100])
+    tab.save_every_iter_checkbox.setChecked(True)
+    run(tab)
+    names = [l.name for l in viewer.layers]
+    files = sorted(p.name for p in (TMP / "I" / "intermediate" / "strict_to_loose").glob("*.tif"))
+    last = viewer.layers["I_after_step_001"].data if "I_after_step_001" in viewer.layers else None
+    result(names == ["I", "I_after_step_000", "I_after_step_001", LAYER] and tab.seeds_layer.name == LAYER
+           and files == ["after_step_000.tif", "after_step_001.tif"] and one_id_per_slab(last)
+           and len(np.unique(viewer.layers["I_after_step_000"].data)) == 2
+           and tuple(viewer.layers["I_after_step_000"].scale) == SCALE and S.level_of(tab.results_label) == "ok",
+           f"layers {names}, files {files}, {tab.results_label.text()!r}")
+
+
 def loose_to_strict_thresholds(viewer):
     tab = sweep_tab(viewer, two_slabs(), [100, 180])
     run(tab)
@@ -187,8 +201,8 @@ def each_method_greys_what_it_does_not_use(viewer):
         seen[method] = on()
     every = dict(no_split=True, min_size=True, mid_results=True, threads=True, threads_tip="")
     adaptive = dict(every, threads=False, threads_tip="Not used since 1.1.0")      # one thread since 1.1.0
-    expected = {"Sweep (Thresholds)": dict(every, no_split=False, mid_results=False),
-                "Sweep (Erosion)": dict(every, no_split=False, mid_results=False, threads=False),
+    expected = {"Sweep (Thresholds)": dict(every, no_split=False),
+                "Sweep (Erosion)": dict(every, no_split=False, threads=False),
                 "Adaptive (Thresholds)": adaptive, "Adaptive (Erosion)": adaptive, "Original": every}
     items = [combo.itemText(i) for i in range(combo.count())]
     result(seen == expected and items == ["Original", "Adaptive (Erosion)", "Adaptive (Thresholds)", "Sweep (Erosion)",
