@@ -28,7 +28,7 @@ import os
 import time
 import weakref
 from sprout_core.make_seeds import make_seeds
-from sprout_core.config_core import load_yaml
+from sprout_core.config_core import SEED_COMMAND_RULES, SEED_METHODS, load_yaml
 from sprout_core.make_adaptive_seed import make_adaptive_seed_thre, make_adaptive_seed_ero
 from sprout_core.make_sweep_adaptive_seed import make_sweep_adaptive_seed
 from sprout_core import roi as R
@@ -245,6 +245,21 @@ def rename_in_combos(layer, old, combos):
             if isinstance(combo.itemData(i), str):
                 combo.setItemData(i, layer.name)
             combo.blockSignals(False)
+
+
+def method_of(params):
+    """The Seeds method a config is for: its `seed_method` (an Export YAML), else from the keys only one command
+    reads (a used_config.yaml, a template). None: it cannot be told, the method stays."""
+    if params.get("seed_method") in SEED_METHODS:
+        return params["seed_method"]
+    only = {c: {k for k in rules if not any(k in other for o, other in SEED_COMMAND_RULES.items() if o != c)}
+            for c, rules in SEED_COMMAND_RULES.items()}
+    commands = [c for c, keys in only.items() if keys & set(params)]
+    if len(commands) != 1:
+        return None
+    many = len(as_list(params.get("thresholds")) or []) > 1
+    return {"seeds": "Original", "adaptive_seed": "Adaptive (Thresholds)" if many else "Adaptive (Erosion)",
+            "sweep_adaptive": SWEEP_THRESHOLDS if many else SWEEP_EROSION}[commands[0]]
 
 
 def pick_layer(combo, name, label, notes):
@@ -930,25 +945,28 @@ class SeedGenerationWidget(QWidget):
                 main_params_to_set = {}
                 advanced_params_to_set = {}
 
-                # input parameters
-                if 'img_path' in params:
+                # input parameters. A path that is null (the used_config.yaml of a run on layers) leaves the selection
+                if params.get('img_path') is not None:
                     input_image_name = layer_name(self.viewer, params['img_path'])
                     if input_image_name in [self.image_combo.itemText(i) for i in range(self.image_combo.count())]:
                         self.image_combo.setCurrentText(input_image_name)
                     else:
                         notes.append(f"Input image '{input_image_name}' not found in current layers.")
-                if 'boundary_path' in params:
+                if params.get('boundary_path') is not None:
                     boundary_name = layer_name(self.viewer, params['boundary_path'])
                     pick_layer(self.boundary_combo, boundary_name, "Boundary image", notes)
                 
                 
                 # Main parameters
-                main_keys = ["seed_method", "thresholds",
+                main_keys = ["thresholds",
                              "upper_thresholds", "erosion_steps",
                              "segments", "num_threads", "footprints", "direction"]
                 for key in main_keys:
                     if key in params:
                         main_params_to_set[key] = params[key]
+                method = method_of(params)
+                if method:
+                    main_params_to_set["seed_method"] = method
                         
                 # Handle single threshold values for erosion method
                 if 'threshold' in params and 'thresholds' not in main_params_to_set:
@@ -970,7 +988,7 @@ class SeedGenerationWidget(QWidget):
 
                 if advanced_params_to_set:
                     self.advanced_params_box.set_params(advanced_params_to_set)
-                    if params.get('seed_method', "Original") != "Original":
+                    if (method or "Original") != "Original":
                         self.show_advanced_checkbox.setChecked(True)
                 
                 # Output parameters
@@ -985,7 +1003,6 @@ class SeedGenerationWidget(QWidget):
                 self.main_param_widget.populate_thresholds_from_list(thresholds_list, upper_thresholds_list)
                 if 'footprints' in params:
                     self.main_param_widget.set_footprints(params['footprints'])
-                
                 # Also set the threshold widget for preview functionality
                 if thresholds_list:
                     lower_threshold = thresholds_list[0]
@@ -994,7 +1011,7 @@ class SeedGenerationWidget(QWidget):
                     else:
                         upper_threshold = 255 if lower_threshold <= 255 else lower_threshold + 100
                     self.threshold_widget.set_thresholds(lower_threshold, upper_threshold)
-                
+
 
                 if notes:
                     self.params_status.set("\n".join(notes), "warn")
@@ -1033,13 +1050,12 @@ class SeedGenerationWidget(QWidget):
                 all_params = {}
                 all_params.update(main_params)
                 all_params.update(advanced_params)
-                if all_params.get("seed_method") not in SWEEP_METHODS:
-                    all_params.pop("direction", None)         # a sweep's option
 
                 # the files of the input layers
                 unsaved = []
                 all_params["img_path"] = yaml_path(self.viewer, self.image_combo.currentText(), unsaved)
-                all_params["boundary_path"] = yaml_path(self.viewer, self.boundary_combo.currentText(), unsaved)
+                boundary = self.boundary_combo.currentText()         # no boundary is null, as the command line reads it
+                all_params["boundary_path"] = None if boundary == "None" else yaml_path(self.viewer, boundary, unsaved)
 
                 # Get and parse threshold lists from the main widget
                 # deactivated as the listparam group is not used
@@ -1055,6 +1071,9 @@ class SeedGenerationWidget(QWidget):
                 # Add output parameters
                 all_params["output_folder"] = self.output_folder_line.text()
                 all_params["save_every_iter"] = self.save_every_iter_checkbox.isChecked()
+                # only what the method's command reads: the file runs as `sprout --<command> --config <file>`
+                command = SEED_METHODS[all_params["seed_method"]]
+                all_params = {k: v for k, v in all_params.items() if k in SEED_COMMAND_RULES[command]}
 
                 # turn tuple to list for yaml saving
                 if 'split_size_limit' in all_params and isinstance(all_params['split_size_limit'], tuple):
@@ -1090,8 +1109,10 @@ class SeedGenerationWidget(QWidget):
                 ordered_params = {k: all_params_flow[k] for k in ordered_keys if k in all_params_flow}
                 ordered_params.update({k: all_params_flow[k] for k in rest_keys})
 
-                with open(file_path, "w") as f:
-                    yaml.dump(ordered_params, f, sort_keys=False, default_flow_style=False)
+                with open(file_path, "w", encoding="utf-8") as f:
+                    f.write(f"# napari-sprout Seeds, {all_params['seed_method']}. "
+                            f"Run: sprout --{command} --config {os.path.basename(file_path)}\n")
+                    yaml.dump(ordered_params, f, sort_keys=False, default_flow_style=False, allow_unicode=True)
 
                 self.params_status.set(*saved_note(os.path.basename(file_path), unsaved))
             except Exception as e:

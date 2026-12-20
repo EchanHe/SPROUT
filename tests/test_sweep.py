@@ -98,6 +98,19 @@ def test_connectivity_3_of_the_1_1_0_template_still_runs(tmp_path, capsys):
     assert "connectivity" not in yaml.safe_load((old / "used_config.yaml").read_text(encoding="utf-8"))
 
 
+def test_seed_method_of_a_napari_export(tmp_path, capsys):
+    """Export YAML of napari names its method: the file runs with the command of that method, and no other."""
+    plain = result(run(config(tmp_path)))
+    named = run(config(tmp_path, seed_method="Sweep (Thresholds)", output_folder=str(tmp_path / "named")))
+    assert np.array_equal(result(named), plain)
+    assert "[NOTE] 'seed_method'" not in capsys.readouterr().out
+    assert "seed_method" not in yaml.safe_load((named / "used_config.yaml").read_text(encoding="utf-8"))
+    with pytest.raises(ValueError, match="seed_method 'Original' runs with sprout --seeds, not --sweep_adaptive"):
+        run(config(tmp_path, seed_method="Original"))
+    with pytest.raises(ValueError, match="'seed_method' must be one of"):
+        run(config(tmp_path, seed_method="Fast"))
+
+
 def corner_image(ndim):
     """Two blocks that touch only at their corners: one region, as everywhere in SPROUT."""
     img = np.zeros((6, 12, 12), np.uint8)

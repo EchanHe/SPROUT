@@ -172,7 +172,7 @@ To launch **napari-sprout**:
 
 From here, you can use a set of tools to load, view, and edit your data.  
 
--   **SPROUT**: tabs for the whole pipeline. Parameters match the YAML configs (Import / Export YAML).
+-   **SPROUT**: tabs for the whole pipeline. Parameters match the YAML configs: **Export YAML** writes a config that runs from the command line (its first line gives the command), **Import YAML** reads a config or the `used_config.yaml` of a result.
     -   **1. Seeds**: seed generation, adaptive seed and sweep adaptive seed ([in napari](./docs/config_sweep_adaptive_seed.md#in-napari)).
     -   **2. Grow**: grow seeds into a segmentation.
     -   **3. Prompt (AI)**: seeds as prompts for nnInteractive ([install](#install)).

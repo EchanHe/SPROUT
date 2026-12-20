@@ -648,8 +648,8 @@ class SeedGrowthWidget(QWidget):
 
                 
                 ### For inputs
-                # Input image layer
-                if 'img_path' in params:
+                # Input image layer. A path that is null (the used_config.yaml of a run on layers) leaves the selection
+                if params.get('img_path') is not None:
                     input_image_name = layer_name(self.viewer, params['img_path'])
                     if input_image_name in [self.image_combo.itemText(i) for i in range(self.image_combo.count())]:
                         self.image_combo.setCurrentText(input_image_name)
@@ -657,7 +657,7 @@ class SeedGrowthWidget(QWidget):
                         notes.append(f"Input image '{input_image_name}' not found in current layers.")
                 
                 # Seeds layer
-                if 'seg_path' in params:
+                if params.get('seg_path') is not None:
                     seeds_name = layer_name(self.viewer, params['seg_path'])
                     pick_layer(self.seeds_combo, seeds_name, "Seeds layer", notes)
                 
@@ -703,7 +703,6 @@ class SeedGrowthWidget(QWidget):
                     self.main_param_widget.populate_thresholds_from_list(
                         thresholds_list, upper_thresholds_list, dilation_steps_list
                     )
-                    
                     # Also set the threshold widget for preview functionality
                     lower_threshold = thresholds_list[0]
                     if upper_thresholds_list and upper_thresholds_list:
@@ -785,9 +784,10 @@ class SeedGrowthWidget(QWidget):
                 ordered_params = {k: all_params_flow[k] for k in ordered_keys if k in all_params_flow}
                 ordered_params.update({k: all_params_flow[k] for k in rest_keys})
 
-                with open(file_path, "w") as f:
-                    yaml.dump(ordered_params, f, sort_keys=False, default_flow_style=False)
-                
+                with open(file_path, "w", encoding="utf-8") as f:
+                    f.write(f"# napari-sprout Grow. Run: sprout --grow --config {os.path.basename(file_path)}\n")
+                    yaml.dump(ordered_params, f, sort_keys=False, default_flow_style=False, allow_unicode=True)
+
                 self.params_status.set(*saved_note(os.path.basename(file_path), unsaved))
 
             except Exception as e:

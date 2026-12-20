@@ -621,6 +621,16 @@ def check_file_extension(file_path):
 RENAMED = {"min_area": "min_size", "save_intermediate": "save_every_iter"}    # sweep keys before 1.1.0
 # key: (the value that is what SPROUT does now, why it is gone). 1.1.0's sweep template had connectivity: 3
 REMOVED = {"connectivity": (3, "regions that touch at a corner are one region, as everywhere in SPROUT")}
+# The Seeds methods of napari and the command that runs each. Export YAML of napari writes the name as `seed_method`
+SEED_METHODS = {"Original": "seeds", "Adaptive (Erosion)": "adaptive_seed", "Adaptive (Thresholds)": "adaptive_seed",
+                "Sweep (Erosion)": "sweep_adaptive", "Sweep (Thresholds)": "sweep_adaptive"}
+
+
+def _seed_method(command):
+    """The rule of `seed_method` in the config of one command: checked against the command, then not used."""
+    return {"type": str, "required": False, "default": None, "command": command,
+            "unused": "the command sets the method",
+            "description": "The method's name in napari; written by its Export YAML."}
 
 
 class ConfigError(ValueError):
@@ -640,6 +650,13 @@ def validate_input_yaml(config, rules):
                 print(f"[NOTE] '{key}' is no longer used: {why}. {key}: {same} gave the same; the line can go.")
             else:
                 errors.append(f"'{key}' is no longer used: {why}.")
+        elif key == "seed_method" and key in rules:          # an Export YAML of napari is for one command
+            command = SEED_METHODS.get(config[key])
+            if command is None:
+                errors.append(f"'seed_method' must be one of {list(SEED_METHODS)}, got {config[key]!r}.")
+            elif command != rules[key]["command"]:
+                errors.append(f"seed_method '{config[key]}' runs with sprout --{command}, "
+                              f"not --{rules[key]['command']}.")
         elif rules.get(key, {}).get("unused"):
             print(f"[NOTE] '{key}' is not used: {rules[key]['unused']}.")
         elif key not in rules:
@@ -865,11 +882,9 @@ input_val_make_seeds = {
         "required": False,
         "default": None,
         "description": "Footprints for morphological transformation"
-    }
+    },
+    "seed_method": _seed_method("seeds"),
 }
-
-
-
 
 
 
@@ -1202,7 +1217,7 @@ input_val_make_adaptive_seed = {
         "min_length": 2,
         "description": "create a split if the the convex hull's area/volume is within the limit"
     },  
-   
+    "seed_method": _seed_method("adaptive_seed"),
 }
 
 
@@ -1515,7 +1530,12 @@ input_val_sweep_adaptive_seed = {
         "default": True,
         "description": "l2s: keep last shape of seeds that disappear.",
     },
+    "seed_method": _seed_method("sweep_adaptive"),
 }
+
+# The rules of each command of SEED_METHODS
+SEED_COMMAND_RULES = {"seeds": input_val_make_seeds, "adaptive_seed": input_val_make_adaptive_seed,
+                      "sweep_adaptive": input_val_sweep_adaptive_seed}
 
 
 input_val_make_mesh = {

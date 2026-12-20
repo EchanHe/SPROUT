@@ -371,6 +371,78 @@ ok(len(DIALOGS) == n0 and safe(lambda: sw.params_status.level) == "error"
    f"YAML import failure: red line in Parameters, no dialog ({safe(lambda: sw.params_status.text())!r})")
 
 # ======================================================================
+print("\n== YAML and the command line")
+import yaml  # noqa: E402
+from sprout_core import config_core as CC  # noqa: E402
+
+sw.boundary_combo.setCurrentText("None")
+mp.erosion_spin.setValue(1)
+mp.footprint_table.setRowCount(0)
+sw.output_folder_line.setText(str(TMP))
+problems, first_lines = [], []
+for method, rows in (("Original", [140]), ("Adaptive (Erosion)", [140]), ("Adaptive (Thresholds)", [120, 140]),
+                     ("Sweep (Erosion)", [140]), ("Sweep (Thresholds)", [140, 120])):
+    mp.seed_method_combo.setCurrentText(method)
+    mp.populate_thresholds_from_list(rows, [255] * len(rows))
+    yml = TMP / "method.yaml"
+    yaml_io(sw.export_yaml, yml)
+    first_lines.append(yml.read_text(encoding="utf-8").splitlines()[0])
+    config = CC.load_yaml(yml)
+    if config.get("boundary_path", "no key") is not None:
+        problems.append(f"{method}: boundary_path {config.get('boundary_path')!r}")
+    config["img_path"] = str(ROOT / "demo_data" / "dog_img.tif")       # the layer here has no file
+    try:
+        CC.validate_input_yaml(config, CC.SEED_COMMAND_RULES[CC.SEED_METHODS[method]])
+    except CC.ConfigError as e:
+        problems.append(f"{method}: {e}")
+ok(not problems, f"Seeds: the Export of each method is a config of its command; no boundary is null {problems}")
+ok(first_lines[0] == "# napari-sprout Seeds, Original. Run: sprout --seeds --config method.yaml"
+   and first_lines[4] == "# napari-sprout Seeds, Sweep (Thresholds). Run: sprout --sweep_adaptive --config method.yaml",
+   f"Seeds: the first line of an Export is its command ({first_lines[0]!r})")
+try:
+    CC.validate_input_yaml(config, CC.input_val_make_seeds)
+    refused = ""
+except CC.ConfigError as e:
+    refused = str(e)
+ok("seed_method 'Sweep (Thresholds)' runs with sprout --sweep_adaptive, not --seeds." in refused,
+   f"an Export run with another command is refused by its seed_method ({refused.splitlines()[:1]})")
+
+
+def imported(tab, values):
+    path = TMP / "values.yaml"
+    path.write_text(yaml.safe_dump(values), encoding="utf-8")
+    yaml_io(tab.import_yaml, path)
+    pump()
+    return tab.params_status.text()
+
+
+picked = []
+for values in ({"thresholds": [200, 180], "top_n": 5}, {"thresholds": [140], "s2l_mask_by_last_seed": True},
+               {"thresholds": [120, 140], "sort": True}, {"thresholds": 140, "no_split_max_iter": 3},
+               {"thresholds": [140], "is_make_meshes": False}, {"thresholds": [150]},
+               {"thresholds": [150], "seed_method": "Adaptive (Erosion)", "top_n": 5}):
+    imported(sw, values)
+    picked.append(mp.seed_method_combo.currentText())
+ok(picked == ["Sweep (Thresholds)", "Sweep (Erosion)", "Adaptive (Thresholds)", "Adaptive (Erosion)", "Original",
+              "Original", "Adaptive (Erosion)"],
+   f"Seeds import without seed_method (a used_config.yaml): the method by the keys of its command {picked}")
+
+# the used_config.yaml of a run on layers: its paths are null
+sw.image_combo.setCurrentText("dog_img")
+gw.image_combo.setCurrentText("dog_img")
+gw.seeds_combo.setCurrentText("dog_seed")
+note = imported(sw, {"img_path": None, "boundary_path": None, "thresholds": [130]})
+ok(note.startswith("✓ Parameters successfully loaded") and sw.image_combo.currentText() == "dog_img"
+   and sw.boundary_combo.currentText() == "None", f"Seeds import: a null path keeps the layer, no note ({note!r})")
+note = imported(gw, {"img_path": None, "seg_path": None, "boundary_path": None, "thresholds": [130],
+                     "dilation_steps": [2]})
+ok(note.startswith("✓ Parameters successfully loaded") and gw.image_combo.currentText() == "dog_img"
+   and gw.seeds_combo.currentText() == "dog_seed", f"Grow import: a null path keeps the layer, no note ({note!r})")
+first = safe(lambda: (TMP / "grow.yaml").read_text(encoding="utf-8").splitlines()[0])
+ok(first == "# napari-sprout Grow. Run: sprout --grow --config grow.yaml",
+   f"Grow: the first line of an Export is its command ({first!r})")
+
+# ======================================================================
 print("\n== boundary that cannot be used: red line under the combo, no dialog, no run")
 three = np.zeros(dog.shape, np.uint8)
 three[:, :, 60] = 1

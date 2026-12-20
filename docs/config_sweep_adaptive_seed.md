@@ -68,6 +68,7 @@ By default all steps stay in memory: about 1 byte per voxel per step (2 if a ste
 | `verbose` | `true` | Print progress. |
 | `seeds_folder` | none | Skip the sweep and use the `step_*.tif` files of this folder (the `steps` folder of an earlier run). A folder that does not exist is an error. |
 | `seeds_sweep_direction` | from the file names | Order of the files in `seeds_folder`: `s2l` or `l2s`. Needed only for files with other names. |
+| `seed_method` | none | Written by Export YAML of napari: the name of its method. The command checks that it is one of its own (`Sweep (Erosion)`, `Sweep (Thresholds)`); a config written by hand does not need it. |
 
 Only for `strict_to_loose`:
 

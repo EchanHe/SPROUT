@@ -43,6 +43,7 @@ This is the method of the paper. For many seeds fast, see [sweep adaptive seed](
 | `prune_every_iter`        | ❌        | `bool`          | After every intermediate step, remove regions smaller than `min_size`, keep the top-N and renumber the running seed. This changes the final result. If unset, it follows `save_every_iter`, which reproduces earlier versions (where saving implied pruning). Set it explicitly to make saving independent of the result. |
 | `base_name`               | ❌        | `str`           | Name of the subfolder in `output_folder/` to save results. Defaults to image file name.   |
 | `num_threads`             | ❌        | `int`           | Not used. Since 1.1.0 the adaptive seed runs on one thread: it is faster now than it was on many. An older config that has it still runs (with a note). |
+| `seed_method`             | ❌        | `str`           | Written by Export YAML of napari: the name of its method. The command checks that it is one of its own (`Adaptive (Erosion)`, `Adaptive (Thresholds)`); a config written by hand does not need it. |
                     |
 
 

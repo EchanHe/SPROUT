@@ -78,7 +78,7 @@ CHECKS = [
     Check("check_roi_core.py", "napari", 105, quick=("--quick",), needs=NAPARI),
     Check("check_roi_layers.py", "napari", 39, needs=NAPARI),
     Check("check_roi_widget.py", "napari", 85, needs=NAPARI),
-    Check("check_seedgrow_ui.py", "napari", 53, needs=NAPARI),
+    Check("check_seedgrow_ui.py", "napari", 60, needs=NAPARI),
     Check("check_threshold_preview.py", "napari", 28, needs=NAPARI),
     # outputs against the stored hashes
     Check("check_core_flow.py", "golden", 2),
