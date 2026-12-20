@@ -703,13 +703,7 @@ class SeedGrowthWidget(QWidget):
                     self.main_param_widget.populate_thresholds_from_list(
                         thresholds_list, upper_thresholds_list, dilation_steps_list
                     )
-                    # Also set the threshold widget for preview functionality
-                    lower_threshold = thresholds_list[0]
-                    if upper_thresholds_list and upper_thresholds_list:
-                        upper_threshold = upper_thresholds_list[0]
-                    else:
-                        upper_threshold = 255 if lower_threshold <= 255 else lower_threshold + 100
-                    self.threshold_widget.set_thresholds(lower_threshold, upper_threshold)
+                # The Threshold Preview keeps its range: an import sets the parameters, it does not preview them
 
                 if notes:
                     self.params_status.set("\n".join(notes), "warn")

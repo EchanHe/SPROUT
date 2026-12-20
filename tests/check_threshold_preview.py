@@ -174,7 +174,20 @@ pump()
 ok(gw.main_param_widget._get_threshold_params() == ([100, 100], [200, 200], [5, 5]),
    f"Grow 'Add range to table': {gw.main_param_widget._get_threshold_params()}")
 
-# set_thresholds before the histogram is ready (YAML import)
+# YAML import sets the parameters: the preview keeps its range, and no layer is added
+import tempfile  # noqa: E402
+yml = Path(tempfile.mkdtemp(prefix="sprout_preview_")) / "values.yaml"
+yml.write_text("thresholds: [31, 41]\nupper_thresholds: [222, 233]\ndilation_steps: [1, 1]\n", encoding="utf-8")
+before = st.get_thresholds(), gt.get_thresholds(), [layer.name for layer in viewer.layers]
+sw.import_yaml(str(yml))
+gw.import_yaml(str(yml))
+pump()
+ok(sw.main_param_widget._get_threshold_params() == ([31, 41], [222, 233])
+   and gw.main_param_widget._get_threshold_params()[0] == [31, 41]
+   and (st.get_thresholds(), gt.get_thresholds(), [layer.name for layer in viewer.layers]) == before,
+   f"YAML import: the tables are set, the previews keep their range ({st.get_thresholds()}, {gt.get_thresholds()})")
+
+# set_thresholds before the histogram is ready
 d2 = tifffile.imread(ROOT / "demo_data" / "simple_demo.tif")
 viewer.add_image(d2, name="simple2d")
 pump()
