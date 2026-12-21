@@ -50,4 +50,4 @@ Not included here. For nnInteractive or SAM, see their docs: [nnInteractive](htt
 
 ## How this was measured
 
-Intel Xeon W-2295 (18 cores), 128 GB RAM, Windows 11, SPROUT 1.1.1. Scans: the aardvark skull of the paper (8-bit), a spectacled bear (16-bit) and an ant (8-bit), with the settings of the paper (Supplementary Table 8): 3 erosions or 6 thresholds for adaptive seed, 6 steps for sweep, 40 dilations for growth. RAM is the peak of the run. More thresholds, erosions or dilations take longer.
+Intel Xeon W-2295 (18 cores), 128 GB RAM, Windows 11, SPROUT 1.2. Scans: the aardvark skull of the paper (8-bit), a spectacled bear (16-bit) and an ant (8-bit), with the settings of the paper (Supplementary Table 8): 3 erosions or 6 thresholds for adaptive seed, 6 steps for sweep, 40 dilations for growth. RAM is the peak of the run. More thresholds, erosions or dilations take longer.

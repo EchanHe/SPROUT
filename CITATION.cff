@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use SPROUT, please cite the paper below (preferred-citation)."
-title: "SPROUT: A User-friendly, Scalable Toolkit for Multi-class Segmentation of Volumetric Images"
+title: "SPROUT: a user-friendly and scalable toolkit for multi-class segmentation of volumetric images"
 type: software
 authors:
   - family-names: He

@@ -12,7 +12,7 @@ Napari mainly consists of the following components:
 - Main Panel — [#main-panel-cyan](#main-panel-cyan)
 - Status Bar — [#status-bar-yellow](#status-bar-yellow)
 
-![napari interface](./material/napari_UI.png) <!-- Replace with proper relative path if needed. Image reference: image1 -->
+![napari interface](./material/napari_UI.png)
 
 ---
 
