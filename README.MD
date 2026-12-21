@@ -15,12 +15,12 @@ More ways to install: [Install](#install).
 
 Quickstart: [Quickstart with Demo Data](./docs/demo_data_tutorial.md)
 
-Video demo — Getting started with GUI-supported SPROUT using napari:
-<a href="https://www.youtube.com/watch?v=6rA7wW6f0SU" target="_blank">
-  <img src="https://img.youtube.com/vi/6rA7wW6f0SU/0.jpg" width="360">
+Video tutorial: SPROUT in napari (6 minutes: Seeds, Grow, Edit, Label Mapping, Prompt (AI), more options):
+<a href="https://www.youtube.com/watch?v=0XosDOSerM0" target="_blank">
+  <img src="https://img.youtube.com/vi/0XosDOSerM0/0.jpg" width="360">
 </a>
 
-Click [here](https://www.youtube.com/watch?v=4DHI1gs1lzc&list=PL8tsvVKJ9n6FjYYplo-IAwKBLxDh578aj) for the playlist of all SPROUT videos (mainly the napari plugin). See [Usage](#usage) section for command-line usage.
+See [Usage](#usage) section for command-line usage.
 
 ---
 
@@ -153,16 +153,16 @@ Each step is one command with a YAML config. Templates are in [`template/`](./te
 | nnInteractive | `sprout --prompt --nninteractive --config nninteractive_predict.yaml` | [config_nninteractive.md](./docs/config_nninteractive.md) |
 | SAM | `sprout --prompt --sam --config sam_predict.yaml` | [config_sam.md](./docs/config_sam.md) |
 
-- Many images: add `--batch` and use a batch config with a CSV of images (`template/batch_*.yaml`, or `sprout --template seeds --batch`; [video](https://www.youtube.com/watch?v=5o-PJ34Yirc)).
+- Many images: add `--batch` and use a batch config with a CSV of images (`template/batch_*.yaml`, or `sprout --template seeds --batch`; videos: [Batch Builder in napari](https://www.youtube.com/watch?v=0XosDOSerM0&t=311s), and for reference [batch processing in version 1.0](https://www.youtube.com/watch?v=5o-PJ34Yirc)).
 - Threads: `num_threads` in the config.
 - In a clone of this repository, without installing, `python sprout.py` does the same as `sprout`.
 - `sprout --help` lists all options.
 
 ## View & Edit (napari)
 
-Video: editing segmentation results in napari-sprout  
-<a href="https://www.youtube.com/watch?v=H9pLkmy6WwA" target="_blank">
-  <img src="https://img.youtube.com/vi/H9pLkmy6WwA/0.jpg" width="360">
+Video: Edit and Label Mapping in napari-sprout (from 1:41 of the tutorial)  
+<a href="https://www.youtube.com/watch?v=0XosDOSerM0&t=101s" target="_blank">
+  <img src="https://img.youtube.com/vi/0XosDOSerM0/0.jpg" width="360">
 </a>
 
 To launch **napari-sprout**:

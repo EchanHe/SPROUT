@@ -19,7 +19,7 @@ For the Prompt (AI) tab also run `pip install "sprout-seg[ai]"` (with an NVIDIA 
 
 ## Use
 
-Start napari and open **Plugins → SPROUT**. Videos: [SPROUT playlist](https://www.youtube.com/watch?v=4DHI1gs1lzc&list=PL8tsvVKJ9n6FjYYplo-IAwKBLxDh578aj). Docs and the command line (`sprout`): [github.com/EchanHe/SPROUT](https://github.com/EchanHe/SPROUT).
+Start napari and open **Plugins → SPROUT**. Video tutorial (6 minutes): [SPROUT in napari](https://www.youtube.com/watch?v=0XosDOSerM0). Docs and the command line (`sprout`): [github.com/EchanHe/SPROUT](https://github.com/EchanHe/SPROUT).
 
 ## Cite
 
