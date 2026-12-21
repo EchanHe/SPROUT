@@ -160,10 +160,7 @@ Each step is one command with a YAML config. Templates are in [`template/`](./te
 
 ## View & Edit (napari)
 
-Video: Edit and Label Mapping in napari-sprout (from 1:41 of the tutorial)  
-<a href="https://www.youtube.com/watch?v=0XosDOSerM0&t=101s" target="_blank">
-  <img src="https://img.youtube.com/vi/0XosDOSerM0/0.jpg" width="360">
-</a>
+Video: [Edit and Label Mapping in napari-sprout](https://www.youtube.com/watch?v=0XosDOSerM0&t=101s) (from 1:41 of the tutorial).
 
 To launch **napari-sprout**:
 
