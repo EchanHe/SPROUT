@@ -13,7 +13,7 @@ authors = [{ name = "Yichen He" }]
 keywords = ["napari", "segmentation", "image analysis", "micro-CT", "CT", "MRI", "3D", "multi-class"]
 requires-python = ">=3.10"
 dependencies = [
-    "sprout-seg~=1.1.0",            # the plugin calls the core directly: both are released together
+    "sprout-seg~=1.2.0",            # the plugin calls the core directly: both are released together
     "napari>=0.6.1",
     "qtpy",
     "magicgui",
@@ -29,7 +29,7 @@ classifiers = [
 
 [project.optional-dependencies]
 all = ["napari[all]"]               # napari with a Qt backend, for an environment without napari
-ai = ["sprout-seg[ai]~=1.1.0"]
+ai = ["sprout-seg[ai]~=1.2.0"]
 
 [project.entry-points."napari.manifest"]
 napari-sprout = "napari_sprout:napari.yaml"

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 (2026-12-21)
 
 ### New
 - `sprout --template <step>` (add `--batch`) writes the YAML template of a step into the current folder: no clone needed.
